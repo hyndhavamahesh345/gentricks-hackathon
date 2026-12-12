@@ -1,4 +1,4 @@
-import { CheckCircle2, Copy, Check, ExternalLink, MessageCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Copy, ExternalLink, MessageCircle } from 'lucide-react';
 import { useState } from 'react';
 
 const FEE_PER_PERSON = 99;
@@ -8,6 +8,7 @@ const WEBHOOK_URL = (import.meta.env.VITE_GOOGLE_SHEET_WEBHOOK_URL || '').trim()
 const WHATSAPP_URL = 'https://chat.whatsapp.com/F6F4Z2NukhG52S7xP9on9J';
 
 export function RegisterSection() {
+  const [step, setStep] = useState<1 | 2>(1);
   const [teamSize, setTeamSize] = useState<1 | 2 | 3 | 4>(1);
   const [teamName, setTeamName] = useState('');
   const [leaderName, setLeaderName] = useState('');
@@ -41,6 +42,12 @@ export function RegisterSection() {
 
   const handleMemberChange = (idx: number, value: string) => {
     setMembers((prev) => prev.map((m, i) => (i === idx ? value : m)));
+  };
+
+  const handleNextStep = (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg('');
+    setStep(2);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -97,9 +104,23 @@ export function RegisterSection() {
           </p>
           <h2 id="register-heading">Register &amp; Pay via UPI</h2>
           <p className="register-sub">
-            ₹99 per person · Team of 1–4 members. Pay directly via UPI and enter your 12-digit UTR / Transaction ID.
+            ₹99 per person · Team of 1–4 members. Fill your team details, then pay via UPI.
           </p>
         </div>
+
+        {status !== 'success' && (
+          <div className="step-indicator" aria-label="Registration steps">
+            <div className={`step-pill ${step === 1 ? 'is-active' : 'is-done'}`}>
+              <span className="step-pill-num">01</span>
+              <span>Team Details</span>
+            </div>
+            <span className="step-divider" aria-hidden="true">→</span>
+            <div className={`step-pill ${step === 2 ? 'is-active' : ''}`}>
+              <span className="step-pill-num">02</span>
+              <span>Pay &amp; Confirm</span>
+            </div>
+          </div>
+        )}
       </div>
 
       {status === 'success' ? (
@@ -121,6 +142,7 @@ export function RegisterSection() {
                 className="btn btn-secondary"
                 onClick={() => {
                   setStatus('idle');
+                  setStep(1);
                   setUtr('');
                 }}
               >
@@ -129,8 +151,8 @@ export function RegisterSection() {
             </div>
           </div>
         </div>
-      ) : (
-        <form className="register-grid" onSubmit={handleSubmit}>
+      ) : step === 1 ? (
+        <form className="register-step1" onSubmit={handleNextStep}>
           <div className="register-form-fields">
             <div className="form-row">
               <label className="field">
@@ -143,7 +165,7 @@ export function RegisterSection() {
                 />
               </label>
 
-              <label className="field">
+              <div className="field">
                 <span>Team Size (₹99 / person) *</span>
                 <div className="size-selector" role="group" aria-label="Team size">
                   {([1, 2, 3, 4] as const).map((n) => (
@@ -157,7 +179,7 @@ export function RegisterSection() {
                     </button>
                   ))}
                 </div>
-              </label>
+              </div>
             </div>
 
             <div className="form-row">
@@ -214,16 +236,6 @@ export function RegisterSection() {
                   <option value="Partner Track [TO BE CONFIRMED]">Partner Track — [TO BE CONFIRMED]</option>
                 </select>
               </label>
-
-              <label className="field">
-                <span>UPI Transaction / UTR ID *</span>
-                <input
-                  required
-                  placeholder="12-digit UTR number after payment"
-                  value={utr}
-                  onChange={(e) => setUtr(e.target.value)}
-                />
-              </label>
             </div>
 
             {teamSize > 1 && (
@@ -244,48 +256,99 @@ export function RegisterSection() {
               </div>
             )}
 
-            {errorMsg && (
-              <p className="form-error" role="alert">
-                {errorMsg}
-              </p>
-            )}
-
-            <button type="submit" className="btn btn-primary register-submit" disabled={status === 'submitting'}>
-              {status === 'submitting' ? 'Submitting...' : `Complete Registration (₹${amount})`}
+            <div className="step-footer">
+              <div className="step-total">
+                <span>Total Fee</span>
+                <strong>₹{amount}</strong>
+                <small>
+                  ({teamSize} {teamSize === 1 ? 'person' : 'people'} × ₹{FEE_PER_PERSON})
+                </small>
+              </div>
+              <button type="submit" className="btn btn-primary step-next-btn">
+                Next: Pay ₹{amount}
+                <ArrowRight size={16} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </form>
+      ) : (
+        <form className="register-step2" onSubmit={handleSubmit}>
+          <div className="step2-summary-bar">
+            <div className="step2-summary-info">
+              <strong>{teamName}</strong>
+              <span>
+                {leaderName} · {teamSize} {teamSize === 1 ? 'Solo' : 'Members'} · {track}
+              </span>
+            </div>
+            <button type="button" className="btn btn-secondary step-back-btn" onClick={() => setStep(1)}>
+              <ArrowLeft size={15} aria-hidden="true" />
+              Edit Details
             </button>
           </div>
 
-          <aside className="upi-card" aria-label="UPI Payment Details">
-            <div className="upi-card-top">
-              <span className="upi-label">Step 1 · Pay via UPI</span>
-              <strong className="upi-amount">₹{amount}</strong>
+          <div className="step2-grid">
+            <aside className="upi-card" aria-label="UPI Payment Details">
+              <div className="upi-card-top">
+                <span className="upi-label">Scan &amp; Pay via UPI</span>
+                <strong className="upi-amount">₹{amount}</strong>
+              </div>
+              <p className="upi-breakdown">
+                {teamSize} {teamSize === 1 ? 'participant' : 'participants'} × ₹{FEE_PER_PERSON}
+              </p>
+
+              <div className="upi-qr-box">
+                <img src="/upi-scanner.jpg" alt={`Scan to pay ₹${amount} via PhonePe, GPay, or Paytm`} width={210} height={210} />
+              </div>
+
+              {hasUpi && (
+                <>
+                  <div className="upi-id-row">
+                    <code>{UPI_ID}</code>
+                    <button type="button" className="upi-copy-btn" onClick={handleCopyUpi}>
+                      {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+                      <span>{copied ? 'Copied' : 'Copy'}</span>
+                    </button>
+                  </div>
+
+                  <a href={upiUri} className="btn btn-secondary upi-intent-btn">
+                    Pay ₹{amount} in UPI App <ExternalLink size={15} aria-hidden="true" />
+                  </a>
+                </>
+              )}
+            </aside>
+
+            <div className="step2-confirm-box">
+              <p className="eyebrow">
+                <span className="eyebrow-dot" aria-hidden="true" />
+                Final Step
+              </p>
+              <h3>Enter Payment UTR to Confirm</h3>
+              <p className="step2-help">
+                After paying <strong>₹{amount}</strong> via PhonePe, GPay, or Paytm, copy the 12-digit UTR / Transaction
+                ID from your payment receipt and enter it below.
+              </p>
+
+              <label className="field">
+                <span>UPI Transaction / UTR ID *</span>
+                <input
+                  required
+                  placeholder="Enter 12-digit UTR number"
+                  value={utr}
+                  onChange={(e) => setUtr(e.target.value)}
+                />
+              </label>
+
+              {errorMsg && (
+                <p className="form-error" role="alert">
+                  {errorMsg}
+                </p>
+              )}
+
+              <button type="submit" className="btn btn-primary register-submit" disabled={status === 'submitting'}>
+                {status === 'submitting' ? 'Submitting...' : `Complete Registration (₹${amount})`}
+              </button>
             </div>
-            <p className="upi-breakdown">
-              {teamSize} {teamSize === 1 ? 'participant' : 'participants'} × ₹{FEE_PER_PERSON}
-            </p>
-
-            <div className="upi-qr-box">
-              <img src="/upi-scanner.jpg" alt={`Scan to pay ₹${amount} via PhonePe, GPay, or Paytm`} width={210} height={210} />
-            </div>
-
-            {hasUpi && (
-              <>
-                <div className="upi-id-row">
-                  <code>{UPI_ID}</code>
-                  <button type="button" className="upi-copy-btn" onClick={handleCopyUpi}>
-                    {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-                    <span>{copied ? 'Copied' : 'Copy'}</span>
-                  </button>
-                </div>
-
-                <a href={upiUri} className="btn btn-secondary upi-intent-btn">
-                  Pay ₹{amount} in UPI App <ExternalLink size={15} aria-hidden="true" />
-                </a>
-              </>
-            )}
-
-            <p className="upi-step2">Step 2 · Copy your 12-digit UTR / Transaction ID and paste it in the form.</p>
-          </aside>
+          </div>
         </form>
       )}
     </div>

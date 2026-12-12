@@ -797,11 +797,153 @@ h2 {
   font-size: 0.96rem;
 }
 
-.register-grid {
+.step-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  background: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.step-pill.is-active {
+  border-color: var(--yellow);
+  background: rgba(242, 214, 10, 0.1);
+  color: var(--yellow);
+}
+
+.step-pill.is-done {
+  border-color: rgba(242, 214, 10, 0.35);
+  color: var(--paper);
+}
+
+.step-pill-num {
+  font-weight: 700;
+  color: var(--yellow);
+}
+
+.step-divider {
+  font-family: var(--mono);
+  color: var(--muted);
+}
+
+.step-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 8px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.step-total {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.step-total span {
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.step-total strong {
+  font-size: 1.5rem;
+  color: var(--yellow);
+  line-height: 1;
+}
+
+.step-total small {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.step-next-btn {
+  min-height: 48px;
+  padding: 12px 24px;
+  font-size: 0.96rem;
+}
+
+.step2-summary-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 18px;
+  margin-bottom: 24px;
+  border: 1px solid var(--line);
+  background: var(--ink);
+}
+
+.step2-summary-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.step2-summary-info strong {
+  font-size: 1rem;
+  color: var(--paper);
+}
+
+.step2-summary-info span {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.step-back-btn {
+  min-height: 38px;
+  padding: 8px 14px;
+  font-size: 0.84rem;
+}
+
+.step2-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr);
+  grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.15fr);
   gap: 28px;
   align-items: start;
+}
+
+.step2-confirm-box {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  background: var(--ink);
+}
+
+.step2-confirm-box h3 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.step2-help {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.6;
 }
 
 .register-form-fields {
@@ -1147,7 +1289,7 @@ h2 {
   .about-grid,
   .tracks-grid,
   .prizes-grid,
-  .register-grid,
+  .step2-grid,
   .form-row {
     grid-template-columns: 1fr;
   }
