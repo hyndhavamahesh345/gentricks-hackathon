@@ -95,7 +95,7 @@ export function RegisterSection() {
             <span className="eyebrow-dot" aria-hidden="true" />
             07 / Register
           </p>
-          <h2 id="register-heading">Register &amp; Pay via UPI (0% Fee)</h2>
+          <h2 id="register-heading">Register &amp; Pay via UPI</h2>
           <p className="register-sub">
             ₹99 per person · Team of 1–4 members. Pay directly via UPI and enter your 12-digit UTR / Transaction ID.
           </p>
@@ -266,7 +266,7 @@ export function RegisterSection() {
               <strong className="upi-amount">₹{amount}</strong>
             </div>
             <p className="upi-breakdown">
-              {teamSize} {teamSize === 1 ? 'participant' : 'participants'} × ₹{FEE_PER_PERSON} (0% gateway fee)
+              {teamSize} {teamSize === 1 ? 'participant' : 'participants'} × ₹{FEE_PER_PERSON}
             </p>
 
             <div className="upi-qr-box">
