@@ -944,15 +944,17 @@ h2 {
 .upi-qr-box {
   display: grid;
   place-items: center;
-  padding: 12px;
-  background: var(--paper);
-  border-radius: 4px;
+  padding: 8px;
+  background: #111;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
 }
 
 .upi-qr-box img {
   display: block;
-  width: 196px;
-  height: 196px;
+  width: 210px;
+  height: 210px;
+  object-fit: contain;
 }
 
 .upi-id-row {

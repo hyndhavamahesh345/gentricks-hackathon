@@ -1,6 +1,5 @@
-import { CheckCircle2, Copy, Check, ExternalLink, MessageCircle, QrCode } from 'lucide-react';
-import QRCode from 'qrcode';
-import { useEffect, useState } from 'react';
+import { CheckCircle2, Copy, Check, ExternalLink, MessageCircle } from 'lucide-react';
+import { useState } from 'react';
 
 const FEE_PER_PERSON = 99;
 const UPI_ID = (import.meta.env.VITE_UPI_ID || '').trim();
@@ -18,7 +17,6 @@ export function RegisterSection() {
   const [track, setTrack] = useState('Open Track');
   const [members, setMembers] = useState<string[]>(['', '', '']);
   const [utr, setUtr] = useState('');
-  const [qrDataUrl, setQrDataUrl] = useState('');
   const [copied, setCopied] = useState(false);
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
@@ -29,28 +27,6 @@ export function RegisterSection() {
   const upiUri = hasUpi
     ? `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_NAME)}&am=${amount}&cu=INR&tn=${encodeURIComponent(noteText)}`
     : '';
-
-  useEffect(() => {
-    if (!upiUri) {
-      setQrDataUrl('');
-      return;
-    }
-    let active = true;
-    QRCode.toDataURL(upiUri, {
-      width: 220,
-      margin: 2,
-      color: { dark: '#0a0a08', light: '#f3f2ec' },
-    })
-      .then((url) => {
-        if (active) setQrDataUrl(url);
-      })
-      .catch(() => {
-        if (active) setQrDataUrl('');
-      });
-    return () => {
-      active = false;
-    };
-  }, [upiUri]);
 
   const handleCopyUpi = async () => {
     if (!hasUpi) return;
@@ -293,16 +269,12 @@ export function RegisterSection() {
               {teamSize} {teamSize === 1 ? 'participant' : 'participants'} × ₹{FEE_PER_PERSON} (0% gateway fee)
             </p>
 
-            {hasUpi ? (
-              <>
-                <div className="upi-qr-box">
-                  {qrDataUrl ? (
-                    <img src={qrDataUrl} alt={`UPI QR code for ₹${amount}`} width={196} height={196} />
-                  ) : (
-                    <QrCode size={64} aria-hidden="true" />
-                  )}
-                </div>
+            <div className="upi-qr-box">
+              <img src="/upi-scanner.jpg" alt={`Scan to pay ₹${amount} via PhonePe, GPay, or Paytm`} width={210} height={210} />
+            </div>
 
+            {hasUpi && (
+              <>
                 <div className="upi-id-row">
                   <code>{UPI_ID}</code>
                   <button type="button" className="upi-copy-btn" onClick={handleCopyUpi}>
@@ -315,12 +287,6 @@ export function RegisterSection() {
                   Pay ₹{amount} in UPI App <ExternalLink size={15} aria-hidden="true" />
                 </a>
               </>
-            ) : (
-              <div className="upi-tbc-box">
-                <QrCode size={40} aria-hidden="true" />
-                <strong>UPI ID: [TO BE CONFIRMED]</strong>
-                <span>Set VITE_UPI_ID in .env to display your live ₹{amount} UPI QR code and Pay button.</span>
-              </div>
             )}
 
             <p className="upi-step2">Step 2 · Copy your 12-digit UTR / Transaction ID and paste it in the form.</p>
