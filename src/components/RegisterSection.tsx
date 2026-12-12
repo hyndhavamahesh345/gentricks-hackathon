@@ -100,11 +100,6 @@ export function RegisterSection() {
             ₹99 per person · Team of 1–4 members. Pay directly via UPI and enter your 12-digit UTR / Transaction ID.
           </p>
         </div>
-
-        <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="btn btn-secondary">
-          <MessageCircle size={16} aria-hidden="true" />
-          Join WhatsApp Community
-        </a>
       </div>
 
       {status === 'success' ? (
