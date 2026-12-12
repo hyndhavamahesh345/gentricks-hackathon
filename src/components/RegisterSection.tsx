@@ -2,7 +2,7 @@ import { CheckCircle2, Copy, Check, ExternalLink, MessageCircle } from 'lucide-r
 import { useState } from 'react';
 
 const FEE_PER_PERSON = 99;
-const UPI_ID = (import.meta.env.VITE_UPI_ID || '').trim();
+const UPI_ID = (import.meta.env.VITE_UPI_ID || '6305081722@ybl').trim();
 const UPI_NAME = (import.meta.env.VITE_UPI_NAME || 'GENTRICKS').trim();
 const WEBHOOK_URL = (import.meta.env.VITE_GOOGLE_SHEET_WEBHOOK_URL || '').trim();
 const WHATSAPP_URL = 'https://chat.whatsapp.com/F6F4Z2NukhG52S7xP9on9J';
