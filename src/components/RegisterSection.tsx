@@ -154,6 +154,23 @@ export function RegisterSection() {
       ) : step === 1 ? (
         <form className="register-step1" onSubmit={handleNextStep}>
           <div className="register-form-fields">
+            <div className="field">
+              <span>Team Size (₹99 / person) *</span>
+              <div className="size-selector" role="group" aria-label="Team size">
+                {([1, 2, 3, 4] as const).map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    className={`size-btn ${teamSize === n ? 'is-active' : ''}`}
+                    onClick={() => setTeamSize(n)}
+                  >
+                    <strong>{n === 1 ? '1 Solo' : `${n} Members`}</strong>
+                    <small>₹{n * FEE_PER_PERSON}</small>
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="form-row">
               <label className="field">
                 <span>Team Name *</span>
@@ -165,21 +182,13 @@ export function RegisterSection() {
                 />
               </label>
 
-              <div className="field">
-                <span>Team Size (₹99 / person) *</span>
-                <div className="size-selector" role="group" aria-label="Team size">
-                  {([1, 2, 3, 4] as const).map((n) => (
-                    <button
-                      key={n}
-                      type="button"
-                      className={`size-btn ${teamSize === n ? 'is-active' : ''}`}
-                      onClick={() => setTeamSize(n)}
-                    >
-                      {n} {n === 1 ? 'Solo' : 'Members'} · ₹{n * FEE_PER_PERSON}
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <label className="field">
+                <span>Track *</span>
+                <select value={track} onChange={(e) => setTrack(e.target.value)}>
+                  <option value="Open Track">Open Track</option>
+                  <option value="Partner Track [TO BE CONFIRMED]">Partner Track — [TO BE CONFIRMED]</option>
+                </select>
+              </label>
             </div>
 
             <div className="form-row">
@@ -225,16 +234,6 @@ export function RegisterSection() {
                   value={cityCollege}
                   onChange={(e) => setCityCollege(e.target.value)}
                 />
-              </label>
-            </div>
-
-            <div className="form-row">
-              <label className="field">
-                <span>Track *</span>
-                <select value={track} onChange={(e) => setTrack(e.target.value)}>
-                  <option value="Open Track">Open Track</option>
-                  <option value="Partner Track [TO BE CONFIRMED]">Partner Track — [TO BE CONFIRMED]</option>
-                </select>
               </label>
             </div>
 

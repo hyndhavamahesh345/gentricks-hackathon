@@ -922,14 +922,15 @@ h2 {
   display: grid;
   grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.15fr);
   gap: 28px;
-  align-items: start;
+  align-items: stretch;
 }
 
 .step2-confirm-box {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 16px;
-  padding: 24px;
+  padding: 28px;
   border: 1px solid var(--line);
   background: var(--ink);
 }
@@ -975,44 +976,64 @@ h2 {
 .field input,
 .field select {
   width: 100%;
-  min-height: 44px;
-  padding: 10px 12px;
+  min-height: 46px;
+  padding: 10px 14px;
   border: 1px solid var(--line-strong);
+  border-radius: 4px;
   background: var(--ink);
   color: var(--paper);
   font: inherit;
-  font-size: 0.92rem;
+  font-size: 0.94rem;
+  transition: border-color 150ms ease;
 }
 
 .field input:focus,
 .field select:focus {
-  outline: 2px solid var(--yellow);
-  outline-offset: 1px;
+  outline: none;
+  border-color: var(--yellow);
 }
 
 .size-selector {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
 }
 
 .size-btn {
-  min-height: 42px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 54px;
   padding: 8px 10px;
   border: 1px solid var(--line-strong);
+  border-radius: 4px;
   background: var(--ink);
   color: var(--paper-dim);
   font-family: var(--mono);
-  font-size: 0.74rem;
   cursor: pointer;
   transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+}
+
+.size-btn strong {
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.size-btn small {
+  font-size: 0.72rem;
+  color: var(--muted);
 }
 
 .size-btn.is-active {
   border-color: var(--yellow);
   background: rgba(242, 214, 10, 0.14);
   color: var(--yellow);
-  font-weight: 600;
+}
+
+.size-btn.is-active small {
+  color: var(--yellow);
 }
 
 .members-group {
@@ -1294,7 +1315,8 @@ h2 {
     grid-template-columns: 1fr;
   }
 
-  .timeline-grid {
+  .timeline-grid,
+  .size-selector {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
