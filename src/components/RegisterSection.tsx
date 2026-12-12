@@ -167,10 +167,10 @@ export function RegisterSection() {
 
             <div className="form-row">
               <label className="field">
-                <span>Leader Full Name *</span>
+                <span>Team Leader Name *</span>
                 <input
                   required
-                  placeholder="Your full name"
+                  placeholder="Team leader full name"
                   value={leaderName}
                   onChange={(e) => setLeaderName(e.target.value)}
                 />
