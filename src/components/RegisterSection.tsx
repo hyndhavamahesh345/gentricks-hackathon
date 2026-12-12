@@ -102,9 +102,11 @@ export function RegisterSection() {
             <span className="eyebrow-dot" aria-hidden="true" />
             07 / Register
           </p>
-          <h2 id="register-heading">Register &amp; Pay via UPI</h2>
+          <h2 id="register-heading">Register Your Team</h2>
           <p className="register-sub">
-            ₹99 per person · Team of 1–4 members. Fill your team details, then pay via UPI.
+            {step === 1
+              ? 'Enter your team and participant details to continue.'
+              : `Complete payment (₹${FEE_PER_PERSON} per person) via UPI and enter your 12-digit UTR ID.`}
           </p>
         </div>
 
@@ -155,7 +157,7 @@ export function RegisterSection() {
         <form className="register-step1" onSubmit={handleNextStep}>
           <div className="register-form-fields">
             <div className="field">
-              <span>Team Size (₹99 / person) *</span>
+              <span>Team Size *</span>
               <div className="size-selector" role="group" aria-label="Team size">
                 {([1, 2, 3, 4] as const).map((n) => (
                   <button
@@ -165,7 +167,6 @@ export function RegisterSection() {
                     onClick={() => setTeamSize(n)}
                   >
                     <strong>{n === 1 ? '1 Solo' : `${n} Members`}</strong>
-                    <small>₹{n * FEE_PER_PERSON}</small>
                   </button>
                 ))}
               </div>
@@ -257,14 +258,11 @@ export function RegisterSection() {
 
             <div className="step-footer">
               <div className="step-total">
-                <span>Total Fee</span>
-                <strong>₹{amount}</strong>
-                <small>
-                  ({teamSize} {teamSize === 1 ? 'person' : 'people'} × ₹{FEE_PER_PERSON})
-                </small>
+                <span>Selected</span>
+                <strong>{teamSize === 1 ? '1 Solo' : `${teamSize} Members`}</strong>
               </div>
               <button type="submit" className="btn btn-primary step-next-btn">
-                Next: Pay ₹{amount}
+                Next
                 <ArrowRight size={16} aria-hidden="true" />
               </button>
             </div>
