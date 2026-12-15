@@ -3,10 +3,12 @@ import {
   Calendar,
   CheckCircle2,
   Code2,
+  ExternalLink,
   Globe,
   Menu,
   Rocket,
   ShieldCheck,
+  Trophy,
   Users,
   X,
 } from 'lucide-react';
@@ -30,6 +32,39 @@ const pathSteps = [
   'LEAD',
 ] as const;
 
+const sponsors = [
+  {
+    name: 'CodeCrafters',
+    label: 'Prize Partner',
+    href: 'https://codecrafters.io',
+    logo: '/codecrafters-logo.png',
+  },
+  {
+    name: 'Graphify',
+    label: 'Sponsor',
+    href: 'https://graphify.com/',
+    logo: '',
+  },
+] as const;
+
+const codeCraftersPrizes = [
+  {
+    place: '1st Prize',
+    title: '2-Year VIP CodeCrafters Membership',
+    detail: 'For every member of the winning team (normally $360/year each). Unlocks all CodeCrafters challenges.',
+  },
+  {
+    place: '2nd Prize',
+    title: '1-Year VIP CodeCrafters Membership',
+    detail: 'For every member of the 2nd-place team (normally $360/year each). Unlocks all CodeCrafters challenges.',
+  },
+  {
+    place: '3rd Prize',
+    title: '6-Month VIP CodeCrafters Membership',
+    detail: 'For every member of the 3rd-place team. Unlocks all CodeCrafters challenges.',
+  },
+] as const;
+
 const audienceGroups = [
   {
     icon: Users,
@@ -49,15 +84,17 @@ const audienceGroups = [
 ] as const;
 
 const timelineStages = [
-  { step: '01', title: 'Registration Opens', date: '[TO BE CONFIRMED]', note: 'Sign up solo or as a team of 1–4.' },
-  { step: '02', title: 'Kickoff', date: '[TO BE CONFIRMED]', note: 'Opening briefing, track walkthrough, and rules.' },
-  { step: '03', title: 'Building', date: '[TO BE CONFIRMED]', note: 'Design, code, and ship your prototype online.' },
-  { step: '04', title: 'Submission', date: '[TO BE CONFIRMED]', note: 'Submit your GitHub repo and demo video.' },
-  { step: '05', title: 'Demo', date: '[TO BE CONFIRMED]', note: 'Shortlisted teams present what they built.' },
-  { step: '06', title: 'Results', date: '[TO BE CONFIRMED]', note: 'Final results and certificates announced.' },
+  { step: '01', title: 'Registration', date: '', note: 'Sign up solo or as a team of 1–4.' },
+  { step: '02', title: 'Build Online', date: '', note: 'Design, code, and ship your software product online on 20 Dec 2026.' },
+  { step: '03', title: 'Single-Round Submission', date: '', note: 'Submit your public GitHub repo and working demo video.' },
+  { step: '04', title: 'Evaluation & Results', date: '', note: 'Single-round judging, final results, and certificates announced.' },
 ] as const;
 
 const rulesList = [
+  {
+    title: 'Software Products Only',
+    detail: 'Only software systems and digital products are eligible. Hardware builds or physical prototypes are not accepted.',
+  },
   {
     title: 'Original Work',
     detail: 'All code, designs, and assets submitted must be your team’s original work created for the hackathon.',
@@ -71,8 +108,8 @@ const rulesList = [
     detail: 'Participate solo or in a team of up to 4 members from anywhere in India.',
   },
   {
-    title: 'Submission Deadline',
-    detail: 'Projects must be submitted before the official deadline ([TO BE CONFIRMED]). Late entries are not accepted.',
+    title: 'Single-Round Deadline',
+    detail: 'This is a single-round online hackathon. Projects must be submitted before the official deadline on 20 Dec 2026.',
   },
   {
     title: 'Code of Conduct',
@@ -171,14 +208,21 @@ function App() {
               <h1 id="hero-heading">
                 Where Builders <em>Connect, Create</em> &amp; Lead
               </h1>
+              <p className="hero-lead">
+                Build and ship your own software product in a single-round online hackathon across India.
+              </p>
               <div className="hero-meta">
                 <span className="hero-meta-chip">
                   <Calendar size={16} aria-hidden="true" />
-                  Date: [TO BE CONFIRMED]
+                  20 Dec 2026
                 </span>
                 <span className="hero-meta-chip">
                   <Globe size={16} aria-hidden="true" />
-                  Online · Pan-India
+                  Online · Single Round
+                </span>
+                <span className="hero-meta-chip">
+                  <Code2 size={16} aria-hidden="true" />
+                  Software Products Only
                 </span>
                 <span className="hero-meta-chip">
                   <Users size={16} aria-hidden="true" />
@@ -187,12 +231,12 @@ function App() {
               </div>
               <div className="hero-actions">
                 <a href="#register" className="btn btn-primary">
-                  Register
-                </a>
-                <a href="#tracks" className="btn btn-secondary">
-                  View Tracks
+                  Register Now
                 </a>
               </div>
+              <p className="hero-sponsors-note">
+                Sponsored by <a href="#sponsors">CodeCrafters</a> &amp; <a href="#sponsors">Graphify</a>
+              </p>
             </div>
 
             <aside className="hero-path-card" aria-label="Gentricks Builder Path">
@@ -212,6 +256,42 @@ function App() {
           </div>
         </section>
 
+        {/* Sponsors Strip */}
+        <section id="sponsors" className="sponsors-strip" aria-labelledby="sponsors-heading">
+          <div className="container sponsors-inner">
+            <div className="sponsors-head">
+              <p className="eyebrow">
+                <span className="eyebrow-dot" aria-hidden="true" />
+                Sponsors
+              </p>
+              <h2 id="sponsors-heading" className="sponsors-title">
+                Supported by
+              </h2>
+            </div>
+
+            <div className="sponsors-list">
+              {sponsors.map((sponsor) => (
+                <a
+                  key={sponsor.name}
+                  href={sponsor.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="sponsor-card sponsor-card-link"
+                  aria-label={`${sponsor.name} — ${sponsor.label}`}
+                >
+                  {sponsor.logo ? (
+                    <img src={sponsor.logo} alt={sponsor.name} className="sponsor-logo" />
+                  ) : (
+                    <span className="sponsor-name">{sponsor.name}</span>
+                  )}
+                  <span className="sponsor-role">{sponsor.label}</span>
+                  <ExternalLink size={14} className="sponsor-ext" aria-hidden="true" />
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* 3. About the Hackathon */}
         <section id="about" className="section section-alt reveal" aria-labelledby="about-heading" ref={setRevealRef(0)}>
           <div className="container">
@@ -227,12 +307,12 @@ function App() {
 
                 <div className="about-body">
                   <p>
-                    Gentricks Online Hackathon is a focused space to learn by building, ship a working project, and showcase
-                    what you made to peers across India.
+                    Gentricks Online Hackathon is a single-round online hackathon on 20 Dec 2026—a focused space to
+                    learn by building, ship a working software product, and showcase what you made across India.
                   </p>
                   <p>
-                    No fluff—pick a problem worth solving, team up with people who care about craft, and put real code
-                    and demos on the table.
+                    No fluff—pick a problem worth solving, build your own software system from scratch, and put real
+                    code and demos on the table.
                   </p>
                 </div>
               </div>
@@ -294,30 +374,30 @@ function App() {
               </p>
               <h2 id="tracks-heading">Pick Your Track</h2>
               <p className="lead-copy">
-                Build in the Open Track or watch for partner track details once confirmed.
+                Single-round online format. Both tracks are strictly for software systems and digital products—no hardware.
               </p>
             </div>
 
             <div className="tracks-grid">
               <article className="track-card">
                 <div className="track-card-top">
-                  <span className="track-tag">Track 01 · Confirmed</span>
+                  <span className="track-tag">Track 01 · Software Only</span>
                 </div>
-                <h3>Open Track</h3>
+                <h3>Build Your Own System</h3>
                 <p>
-                  Build anything meaningful—AI tools, web or mobile apps, developer utilities, or creative tech solving
-                  real problems.
+                  Create any original software product—web or mobile apps, AI/ML tools, developer utilities, SaaS, or
+                  automation systems solving real problems. No hardware builds.
                 </p>
               </article>
 
               <article className="track-card">
                 <div className="track-card-top">
-                  <span className="track-tag">Track 02</span>
-                  <span className="tbc-pill">[TO BE CONFIRMED]</span>
+                  <span className="track-tag">Track 02 · Sponsor Track</span>
                 </div>
-                <h3>Partner Track — [TO BE CONFIRMED]</h3>
+                <h3>Graphify Track</h3>
                 <p>
-                  Partner track theme and details are currently [TO BE CONFIRMED] and will be announced once finalized.
+                  Build a software product or system powered by Graphify. Strictly software-based solutions—hardware
+                  builds or physical prototypes are not included.
                 </p>
               </article>
             </div>
@@ -333,7 +413,7 @@ function App() {
                 04 / Timeline
               </p>
               <h2 id="timeline-heading">Hackathon Schedule</h2>
-              <p className="lead-copy">Exact dates for each stage are marked [TO BE CONFIRMED].</p>
+              <p className="lead-copy">Hackathon takes place on 20 Dec 2026.</p>
             </div>
 
             <div className="timeline-grid">
@@ -341,7 +421,7 @@ function App() {
                 <article key={item.step} className="timeline-item">
                   <div className="timeline-step">
                     <span className="timeline-num">{item.step}</span>
-                    <span className="tbc-pill">{item.date}</span>
+                    {item.date ? <span className="tbc-pill">{item.date}</span> : null}
                   </div>
                   <h3>{item.title}</h3>
                   <p>{item.note}</p>
@@ -359,8 +439,24 @@ function App() {
                 <span className="eyebrow-dot" aria-hidden="true" />
                 05 / Prizes &amp; Recognition
               </p>
-              <h2 id="prizes-heading">Certificates</h2>
-              <p className="lead-copy">Verified recognition for everyone who ships and for top-performing teams.</p>
+              <h2 id="prizes-heading">Prizes &amp; Certificates</h2>
+              <p className="lead-copy">
+                CodeCrafters VIP memberships for every member of the top 3 winning teams, plus official certificates for
+                all valid submissions.
+              </p>
+            </div>
+
+            <div className="prizes-tier-grid">
+              {codeCraftersPrizes.map((prize) => (
+                <article key={prize.place} className="prize-card prize-card-highlight">
+                  <div className="prize-card-top">
+                    <Trophy size={20} strokeWidth={1.6} className="card-icon" aria-hidden="true" />
+                    <span className="track-tag">{prize.place}</span>
+                  </div>
+                  <h3>{prize.title}</h3>
+                  <p>{prize.detail}</p>
+                </article>
+              ))}
             </div>
 
             <div className="prizes-grid">

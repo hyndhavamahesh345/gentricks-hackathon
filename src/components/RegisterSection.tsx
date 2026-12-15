@@ -15,7 +15,7 @@ export function RegisterSection() {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [cityCollege, setCityCollege] = useState('');
-  const [track, setTrack] = useState('Open Track');
+  const [track, setTrack] = useState('Software Product');
   const [members, setMembers] = useState<string[]>(['', '', '']);
   const [utr, setUtr] = useState('');
   const [copied, setCopied] = useState(false);
@@ -186,8 +186,8 @@ export function RegisterSection() {
               <label className="field">
                 <span>Track *</span>
                 <select value={track} onChange={(e) => setTrack(e.target.value)}>
-                  <option value="Open Track">Open Track</option>
-                  <option value="Partner Track [TO BE CONFIRMED]">Partner Track — [TO BE CONFIRMED]</option>
+                  <option value="Software Product">Track 01 — Build Your Own System (Software Only)</option>
+                  <option value="Graphify Track">Track 02 — Graphify Track</option>
                 </select>
               </label>
             </div>
