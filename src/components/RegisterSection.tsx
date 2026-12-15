@@ -9,14 +9,14 @@ const WHATSAPP_URL = 'https://chat.whatsapp.com/F6F4Z2NukhG52S7xP9on9J';
 
 export function RegisterSection() {
   const [step, setStep] = useState<1 | 2>(1);
-  const [teamSize, setTeamSize] = useState<1 | 2 | 3 | 4>(1);
+  const [teamSize, setTeamSize] = useState<1 | 2 | 3 | 4 | 5>(1);
   const [teamName, setTeamName] = useState('');
   const [leaderName, setLeaderName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [cityCollege, setCityCollege] = useState('');
   const [track, setTrack] = useState('Software Product');
-  const [members, setMembers] = useState<string[]>(['', '', '']);
+  const [members, setMembers] = useState<string[]>(['', '', '', '']);
   const [utr, setUtr] = useState('');
   const [copied, setCopied] = useState(false);
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
@@ -159,7 +159,7 @@ export function RegisterSection() {
             <div className="field">
               <span>Team Size *</span>
               <div className="size-selector" role="group" aria-label="Team size">
-                {([1, 2, 3, 4] as const).map((n) => (
+                {([1, 2, 3, 4, 5] as const).map((n) => (
                   <button
                     key={n}
                     type="button"

@@ -84,7 +84,7 @@ const audienceGroups = [
 ] as const;
 
 const timelineStages = [
-  { step: '01', title: 'Registration', date: '', note: 'Sign up solo or as a team of 1–4.' },
+  { step: '01', title: 'Registration', date: '', note: 'Sign up solo or as a team of 1–5.' },
   { step: '02', title: 'Build Online', date: '', note: 'Design, code, and ship your software product online on 20 Dec 2026.' },
   { step: '03', title: 'Single-Round Submission', date: '', note: 'Submit your public GitHub repo and working demo video.' },
   { step: '04', title: 'Evaluation & Results', date: '', note: 'Single-round judging, final results, and certificates announced.' },
@@ -104,8 +104,8 @@ const rulesList = [
     detail: 'Every submission must include a public GitHub repository link and a short working demo video.',
   },
   {
-    title: 'Team Size (1–4)',
-    detail: 'Participate solo or in a team of up to 4 members from anywhere in India.',
+    title: 'Team Size (1–5)',
+    detail: 'Participate solo or in a team of up to 5 members from anywhere in India.',
   },
   {
     title: 'Single-Round Deadline',
@@ -226,7 +226,7 @@ function App() {
                 </span>
                 <span className="hero-meta-chip">
                   <Users size={16} aria-hidden="true" />
-                  ₹99 / person · Team of 1–4
+                  ₹99 / person · Team of 1–5
                 </span>
               </div>
               <div className="hero-actions">
@@ -357,8 +357,8 @@ function App() {
             </div>
 
             <div className="team-banner">
-              <strong>Team of 1–4 Members · ₹99 per person</strong>
-              <span>Participate solo or form a squad of up to four builders from anywhere in India.</span>
+              <strong>Team of 1–5 Members · ₹99 per person</strong>
+              <span>Participate solo or form a squad of up to five builders from anywhere in India.</span>
             </div>
           </div>
         </section>
