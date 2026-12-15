@@ -277,14 +277,13 @@ function App() {
                   target="_blank"
                   rel="noreferrer"
                   className="sponsor-card sponsor-card-link"
-                  aria-label={`${sponsor.name} — ${sponsor.label}`}
+                  aria-label={sponsor.name}
                 >
                   {sponsor.logo ? (
                     <img src={sponsor.logo} alt={sponsor.name} className="sponsor-logo" />
                   ) : (
                     <span className="sponsor-name">{sponsor.name}</span>
                   )}
-                  <span className="sponsor-role">{sponsor.label}</span>
                   <ExternalLink size={14} className="sponsor-ext" aria-hidden="true" />
                 </a>
               ))}
