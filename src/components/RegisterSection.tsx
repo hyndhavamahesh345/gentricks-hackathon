@@ -338,16 +338,6 @@ export function RegisterSection() {
                 </fieldset>
               )}
 
-              {!canContinue && (
-                <p className="form-error field-full" role="alert">
-                  Registration isn’t available right now, so please don’t pay yet. Questions? Ask in the{' '}
-                  <a href={WHATSAPP_URL} target="_blank" rel="noreferrer">
-                    WhatsApp community
-                  </a>
-                  .
-                </p>
-              )}
-
               <div className="form-foot field-full">
                 <p className="form-total">
                   Total <strong>₹{amount}</strong>
