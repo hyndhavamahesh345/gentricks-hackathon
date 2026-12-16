@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react';
 import type { CSSProperties } from 'react';
-import { EVENT, isRegistrationOpen, schedule } from '../data';
+import { EVENT, areChallengesOver, isRegistrationOpen, schedule } from '../data';
 import { useCountdown, useReveal } from '../lib/motion';
 
 const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'}`;
@@ -47,19 +47,22 @@ export function Journey() {
 
       <ol className="day" data-reveal>
         {schedule.map((s, i) => {
-          const state = i < current ? 'is-done' : i === current ? 'is-current' : 'is-next';
+          // Between the last challenge and the hackathon, warm-up is finished but nothing new has begun.
+          const isDone = i < current || (i === 1 && current === 1 && areChallengesOver());
+          const isCurrent = i === current && !isDone;
+          const state = isDone ? 'is-done' : isCurrent ? 'is-current' : 'is-next';
           const isRegister = i === 0;
           const isOpen = isRegister && isRegistrationOpen();
-          const when = !isRegister ? s.when : !isOpen ? 'Closed' : i < current ? 'Still open' : s.when;
+          const when = isRegister && !isOpen ? 'Closed' : s.when;
           return (
             <li
               key={s.title}
               className={`day-step ${state}`}
-              aria-current={i === current ? 'step' : undefined}
+              aria-current={isCurrent ? 'step' : undefined}
               style={{ '--at': i < current ? 1 : i === current ? at : 0 } as CSSProperties}
             >
               <span className="day-road" aria-hidden="true" />
-              <span className="day-dot">{i < current && <Check size={13} strokeWidth={3} aria-label="Done" />}</span>
+              <span className="day-dot">{isDone && <Check size={13} strokeWidth={3} aria-label="Done" />}</span>
               {i === current && (
                 <>
                   <span className="day-pin" aria-hidden="true" />
@@ -69,7 +72,7 @@ export function Journey() {
                   </span>
                 </>
               )}
-              <span className={'day-time' + (isOpen || i === current ? ' is-on' : '')}>{when}</span>
+              <span className={'day-time' + (isOpen || isCurrent ? ' is-on' : '')}>{when}</span>
               <h3>{s.title}</h3>
               <p>{s.copy}</p>
             </li>

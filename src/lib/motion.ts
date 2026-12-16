@@ -1,4 +1,5 @@
 import { useEffect, useState, type PointerEvent } from 'react';
+import { isRegistrationOpen } from '../data';
 
 /**
  * Adds `is-in` to every [data-reveal] element inside the page once it scrolls into view.
@@ -62,6 +63,18 @@ export function useCountdown(targetIso: string | undefined): Countdown | null {
     seconds: Math.floor(diff / 1000) % 60,
     done: diff === 0,
   };
+}
+
+/** True until registration closes. Updates by itself if the page is open at that moment. */
+export function useRegistrationOpen(): boolean {
+  const [open, setOpen] = useState(isRegistrationOpen);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setOpen(isRegistrationOpen()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return open;
 }
 
 /** Pointer-follow glow: sets --mx / --my on the element for the CSS spotlight. */

@@ -120,9 +120,11 @@ function saveChallenge(data) {
 
   var rows = sheet.getDataRange().getValues();
   for (var i = 1; i < rows.length; i++) {
-    if (String(rows[i][3]).trim() !== link) continue;
-    if (same(rows[i][2], team)) return { ok: true };
-    return { ok: false, error: 'Someone else has already entered this post.' };
+    if (postKey(rows[i][3]) !== postKey(link)) continue;
+    if (!same(rows[i][2], team)) return { ok: false, error: 'Someone else has already entered this post.' };
+    // Same entry sent again after a dropped connection: it is already saved.
+    if (same(rows[i][1], challenge)) return { ok: true };
+    return { ok: false, error: 'You already entered this post in another challenge. Please share a new post for this one.' };
   }
 
   var registered = teams.some(function (row) { return same(row[COL_TEAM], team); });
@@ -136,6 +138,16 @@ function saveChallenge(data) {
   ]);
   SpreadsheetApp.flush();
   return { ok: true };
+}
+
+/** One key per post, so www, /reel/ or a different link style can't enter the same post twice. */
+function postKey(link) {
+  var path = String(link).trim().replace(/[?#].*$/, '').replace(/\/+$/, '');
+  var instagram = path.match(/instagram\.com\/(?:[^\/]+\/)?(?:p|reels?|tv)\/([^\/]+)/i);
+  if (instagram) return 'instagram:' + instagram[1]; // post codes are case-sensitive
+  var linkedin = /linkedin\.com/i.test(path) && path.match(/(?:activity|share|ugcPost)[:-](\d{15,})/i);
+  if (linkedin) return 'linkedin:' + linkedin[1];
+  return path.replace(/^https:\/\/(www\.)?([^\/]+)/i, function (all, www, host) { return host.toLowerCase(); });
 }
 
 function clean(value) {

@@ -1,7 +1,8 @@
 import { ArrowLeft, ArrowRight, Check, Copy, ExternalLink, MessageCircle } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { EVENT, WHATSAPP_URL, areChallengesOver, isRegistrationOpen } from '../data';
+import { EVENT, WHATSAPP_URL, areChallengesOver } from '../data';
 import { loadDraft, saveDraft, type TeamSize } from '../lib/draft';
+import { useRegistrationOpen } from '../lib/motion';
 import { SHEET_READY, postToSheet } from '../lib/sheet';
 import { Pass } from './Pass';
 
@@ -67,7 +68,7 @@ export function RegisterSection() {
     setStatus('idle');
   };
 
-  const open = isRegistrationOpen();
+  const open = useRegistrationOpen();
   const canContinue = CAN_REGISTER && open;
   const amount = teamSize * FEE_PER_PERSON;
   const hasUpi = Boolean(UPI_ID && UPI_ID !== 'your-upi-id@bank');
@@ -140,6 +141,27 @@ export function RegisterSection() {
   const sizeLabel = (n: number) => (n === 1 ? '1 member' : `${n} members`);
   const trackName = track === 'Graphify Track' ? 'Graphify' : 'Own system';
 
+  // Teams already on the payment or community step can still finish.
+  if (!open && current === 1) {
+    return (
+      <div className="register-closed">
+        <h2 id="register-heading" className="section-title">
+          Registration has closed
+        </h2>
+        <p className="register-intro">
+          It closed on {EVENT.registrationDeadline}, so please don’t pay now. If you’ve already paid or registered, or
+          have a question, message us in the WhatsApp community.
+        </p>
+        <div className="actions">
+          <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="btn btn-primary btn-lg">
+            <MessageCircle size={16} aria-hidden="true" />
+            Join WhatsApp community
+          </a>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="register-grid">
       <div className="register-main">
@@ -149,6 +171,10 @@ export function RegisterSection() {
         <p className="register-intro">
           Fill in your team and watch your pass update. Then pay ₹{FEE_PER_PERSON} per person by UPI and enter the
           payment reference. Last, join our WhatsApp community, where we share updates with every team.
+        </p>
+        <p className="register-deadline">
+          {open ? 'Registration closes on' : 'Registration closed on'} <strong>{EVENT.registrationDeadline}</strong>.
+          {!open && current === 2 && ' You’d already started, so you can still finish here.'}
         </p>
 
         <ol ref={stepsRef} className="steps" aria-label="Registration steps">
@@ -186,13 +212,11 @@ export function RegisterSection() {
                   <MessageCircle size={16} aria-hidden="true" />
                   Join WhatsApp community
                 </a>
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-lg"
-                  onClick={registerAnother}
-                >
-                  Register another team
-                </button>
+                {open && (
+                  <button type="button" className="btn btn-ghost btn-lg" onClick={registerAnother}>
+                    Register another team
+                  </button>
+                )}
               </div>
               <p className="register-receipt">
                 {sizeLabel(teamSize)} · ₹{amount} · UTR <code>{utr}</code>. We’ll check the payment and confirm your place on
@@ -316,10 +340,7 @@ export function RegisterSection() {
 
               {!canContinue && (
                 <p className="form-error field-full" role="alert">
-                  {open
-                    ? 'Registration isn’t available right now, so please don’t pay yet.'
-                    : 'Registration has closed, so please don’t pay.'}{' '}
-                  Questions? Ask in the{' '}
+                  Registration isn’t available right now, so please don’t pay yet. Questions? Ask in the{' '}
                   <a href={WHATSAPP_URL} target="_blank" rel="noreferrer">
                     WhatsApp community
                   </a>
@@ -339,10 +360,12 @@ export function RegisterSection() {
             </form>
           ) : (
             <form className="pay" onSubmit={handleSubmit}>
-              <button type="button" className="back-link" onClick={() => setStep(1)}>
-                <ArrowLeft size={15} aria-hidden="true" />
-                Edit team details
-              </button>
+              {open && (
+                <button type="button" className="back-link" onClick={() => setStep(1)}>
+                  <ArrowLeft size={15} aria-hidden="true" />
+                  Edit team details
+                </button>
+              )}
 
               <div className="pay-grid">
                 <div className="upi" aria-label="UPI payment">

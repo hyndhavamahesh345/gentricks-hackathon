@@ -5,6 +5,9 @@ export const EVENT = {
   endsAt: '2027-01-23T00:00:00+05:30',
   /** New registrations stop at this moment. Anyone already on the payment step can still finish. */
   registrationClosesAt: '2027-01-22T00:00:00+05:30',
+  /** The same moment in words, for the page. Change both together. */
+  registrationLastDay: '21 Jan',
+  registrationDeadline: '21 Jan 2027 at 11:59 pm IST',
   fee: 99,
 };
 
@@ -93,7 +96,7 @@ export const challenges = [
 
 /** "How it runs": the timeline lights up each stage once its `from` time passes. */
 export const schedule = [
-  { title: 'Register', when: 'Open now', from: '2026-12-15T00:00:00+05:30', copy: 'Claim a pass for your team of 1 to 5 members.' },
+  { title: 'Register', when: `Until ${EVENT.registrationLastDay}`, from: '2026-12-15T00:00:00+05:30', copy: 'Claim a pass for your team of 1 to 5 members.' },
   { title: 'Warm up', when: '21 Dec – 17 Jan', from: challenges[0].opens, copy: 'Take on optional weekly challenges on Instagram and LinkedIn.' },
   { title: 'Build and submit', when: EVENT.date, from: EVENT.startsAt, copy: 'Ship your product online, then send a public GitHub repo and a working demo video.' },
   { title: 'Results', when: 'After judging', from: EVENT.endsAt, copy: 'Single-round judging, winners and certificates.' },
@@ -125,6 +128,7 @@ export const faq = [
   { q: 'Who can take part?', a: 'Students, developers and early founders from anywhere in India. You don’t need to be from a particular college or city.' },
   { q: 'Can I take part alone?', a: 'Yes. Teams can have 1 to 5 members, so a team of 1 is fine.' },
   { q: 'How much does it cost?', a: '₹99 per person, paid by UPI when you register on this page.' },
+  { q: 'When does registration close?', a: `On ${EVENT.registrationDeadline}, just before the hackathon day begins. You can’t register on ${EVENT.date}.` },
   { q: 'What do I need to submit?', a: 'A public GitHub repository and a short video showing your product working.' },
   { q: 'Can I build hardware?', a: 'No. Both tracks are for software systems and digital products only.' },
   { q: 'Will I get a certificate?', a: 'Yes, if you complete and submit a valid project. Top teams get an additional recognition certificate.' },

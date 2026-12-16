@@ -1286,6 +1286,24 @@ button {
   color: var(--muted);
 }
 
+.register-deadline {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: var(--t-sm);
+}
+
+.register-deadline strong {
+  color: var(--text);
+}
+
+.register-closed .section-title {
+  margin-bottom: 16px;
+}
+
+.register-closed .actions {
+  margin-top: 28px;
+}
+
 .register-pass {
   position: sticky;
   top: calc(var(--header-h) + 24px);

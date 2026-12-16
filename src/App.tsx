@@ -13,7 +13,6 @@ import {
   WHATSAPP_URL,
   audience,
   faq,
-  isRegistrationOpen,
   navLinks,
   prizes,
   recognition,
@@ -21,8 +20,9 @@ import {
   sponsors,
   tracks,
 } from './data';
+import { useRegistrationOpen } from './lib/motion';
 
-function Header() {
+function Header({ registrationOpen }: { registrationOpen: boolean }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -56,9 +56,15 @@ function Header() {
               {item.label}
             </a>
           ))}
-          <a href="#register" className="btn btn-primary btn-sm nav-cta" onClick={close}>
-            Claim your pass
-          </a>
+          {registrationOpen ? (
+            <a href="#register" className="btn btn-primary btn-sm nav-cta" onClick={close}>
+              Claim your pass
+            </a>
+          ) : (
+            <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="btn btn-primary btn-sm nav-cta" onClick={close}>
+              Join WhatsApp
+            </a>
+          )}
         </nav>
 
         <button
@@ -77,12 +83,14 @@ function Header() {
 }
 
 function App() {
+  const registrationOpen = useRegistrationOpen();
+
   return (
     <div className="site-shell">
       <a href="#register" className="skip-link">
         Skip to registration
       </a>
-      <Header />
+      <Header registrationOpen={registrationOpen} />
 
       <main id="top">
         {/* Hero: the pass is the one loud thing on the page */}
@@ -90,10 +98,10 @@ function App() {
           <div className="wrap hero-grid">
             <div className="hero-copy">
               <p className="hero-when">
-                {isRegistrationOpen() ? (
+                {registrationOpen ? (
                   <>
                     <span className="live-dot" aria-hidden="true" />
-                    Registrations open
+                    Registrations open until {EVENT.registrationLastDay}
                   </>
                 ) : (
                   'Registrations closed'
@@ -127,9 +135,15 @@ function App() {
               </dl>
 
               <div className="actions">
-                <a href="#register" className="btn btn-primary btn-lg">
-                  Claim your pass
-                </a>
+                {registrationOpen ? (
+                  <a href="#register" className="btn btn-primary btn-lg">
+                    Claim your pass
+                  </a>
+                ) : (
+                  <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="btn btn-primary btn-lg">
+                    Join WhatsApp community
+                  </a>
+                )}
                 <a href="#tracks" className="btn btn-ghost btn-lg">
                   See the tracks
                 </a>
