@@ -1,9 +1,10 @@
-/** Keeps an unfinished registration on this device so a reload doesn't lose it. */
+/** Keeps the registration on this device so a reload doesn't lose it. */
 
 export type TeamSize = 1 | 2 | 3 | 4 | 5;
 
 export interface Draft {
-  step: 1 | 2;
+  /** 3 = registered, so a reload still shows the community step. */
+  step: 1 | 2 | 3;
   teamSize: TeamSize;
   teamName: string;
   leaderName: string;
@@ -48,13 +49,5 @@ export function saveDraft(draft: Draft) {
     else localStorage.setItem(KEY, JSON.stringify({ savedAt: Date.now(), draft }));
   } catch {
     // storage blocked: the form still works, it just won't survive a reload
-  }
-}
-
-export function clearDraft() {
-  try {
-    localStorage.removeItem(KEY);
-  } catch {
-    // nothing to clear
   }
 }

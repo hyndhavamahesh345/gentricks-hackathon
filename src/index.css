@@ -460,17 +460,13 @@ button {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 18px;
+  gap: 14px 32px;
   margin-top: clamp(56px, 8vw, 96px);
   padding-top: 24px;
   padding-bottom: 24px;
   border-top: 1px solid var(--line);
   color: var(--dim);
   font-size: var(--t-sm);
-}
-
-.sponsor-line > span:nth-of-type(2) {
-  margin-left: 18px;
 }
 
 .sponsor-logo img {
@@ -490,7 +486,7 @@ button {
 .sponsor-word {
   color: #d7dce7;
   font-family: var(--display);
-  font-size: var(--t-sm);
+  font-size: var(--t-base);
   font-weight: 600;
   text-decoration: none;
 }
@@ -499,9 +495,16 @@ button {
   .hero-grid {
     grid-template-columns: 1fr;
   }
+}
 
-  .sponsor-line > span:nth-of-type(2) {
-    margin-left: 0;
+/* Label on its own line, so the partner names stay together. */
+@media (max-width: 520px) {
+  .sponsor-line {
+    column-gap: 24px;
+  }
+
+  .sponsor-line > span {
+    flex-basis: 100%;
   }
 }
 
@@ -1413,6 +1416,7 @@ button {
 
 .register-done {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
 
@@ -1425,6 +1429,16 @@ button {
 .register-done p {
   max-width: 52ch;
   color: var(--muted);
+}
+
+.register-done strong {
+  color: var(--text);
+}
+
+.register-done .register-receipt {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: var(--t-sm);
 }
 
 .register-done code {
@@ -1487,6 +1501,11 @@ button {
 
   .form-foot .btn {
     width: 100%;
+  }
+
+  .register-done .btn {
+    width: 100%;
+    padding: 0 12px;
   }
 }
 

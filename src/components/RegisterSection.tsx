@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight, Check, Copy, ExternalLink, MessageCircle } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { EVENT, WHATSAPP_URL, isRegistrationOpen } from '../data';
-import { clearDraft, loadDraft, saveDraft, type TeamSize } from '../lib/draft';
+import { loadDraft, saveDraft, type TeamSize } from '../lib/draft';
 import { Pass } from './Pass';
 
 const FEE_PER_PERSON = EVENT.fee;
@@ -15,9 +15,11 @@ const NOT_BLANK = '.*\\S.*';
 const EMAIL_PATTERN = '[^@\\s]+@[^@\\s]+\\.[^@\\s.]{2,}';
 const PHONE_PATTERN = '\\s*(\\+?91[\\s\\-]*|0)?[6-9]([\\s\\-]*[0-9]){9}\\s*';
 
+const STEPS = ['Team details', 'Pay and confirm', 'Join the community'];
+
 export function RegisterSection() {
   const [draft] = useState(loadDraft);
-  const [step, setStep] = useState<1 | 2>(CAN_REGISTER ? draft.step : 1);
+  const [step, setStep] = useState<1 | 2>(CAN_REGISTER && draft.step !== 1 ? 2 : 1);
   const [teamSize, setTeamSize] = useState<TeamSize>(draft.teamSize);
   const [teamName, setTeamName] = useState(draft.teamName);
   const [leaderName, setLeaderName] = useState(draft.leaderName);
@@ -28,26 +30,28 @@ export function RegisterSection() {
   const [members, setMembers] = useState<string[]>(draft.members);
   const [utr, setUtr] = useState(draft.utr);
   const [copied, setCopied] = useState(false);
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>(
+    draft.step === 3 ? 'success' : 'idle',
+  );
   const [errorMsg, setErrorMsg] = useState('');
 
   const panelRef = useRef<HTMLDivElement>(null);
-  const view = status === 'success' ? 'done' : step === 2 ? 'pay' : 'details';
-  const lastView = useRef('details');
+  const stepsRef = useRef<HTMLOListElement>(null);
+  const current = status === 'success' ? 3 : step;
+  const lastStep = useRef(1);
 
-  // Phones often reload the page after a trip to the UPI app, so keep what was typed.
+  // Phones often reload the page after a trip to the UPI app or WhatsApp, so keep the registration.
   useEffect(() => {
-    if (status === 'success') clearDraft();
-    else saveDraft({ step, teamSize, teamName, leaderName, email, phone, cityCollege, track, members, utr });
-  }, [status, step, teamSize, teamName, leaderName, email, phone, cityCollege, track, members, utr]);
+    saveDraft({ step: current, teamSize, teamName, leaderName, email, phone, cityCollege, track, members, utr });
+  }, [current, teamSize, teamName, leaderName, email, phone, cityCollege, track, members, utr]);
 
   // Bring the new step into view and tell screen readers about it.
   useEffect(() => {
-    if (lastView.current === view) return;
-    lastView.current = view;
+    if (lastStep.current === current) return;
+    lastStep.current = current;
     panelRef.current?.focus({ preventScroll: true });
-    panelRef.current?.scrollIntoView({ block: 'start' });
-  }, [view]);
+    stepsRef.current?.scrollIntoView({ block: 'start' });
+  }, [current]);
 
   const registerAnother = () => {
     setTeamSize(1);
@@ -150,55 +154,56 @@ export function RegisterSection() {
         </h2>
         <p className="register-intro">
           Fill in your team and watch your pass update. Then pay ₹{FEE_PER_PERSON} per person by UPI and enter the
-          payment reference. We confirm every team on email or WhatsApp.
+          payment reference. Last, join our WhatsApp community, where we share updates with every team.
         </p>
 
-        {status !== 'success' && (
-          <ol className="steps" aria-label="Registration steps">
-            <li className={step === 1 ? 'is-active' : 'is-done'} aria-current={step === 1 ? 'step' : undefined}>
-              <span className="steps-num">{step === 1 ? '1' : <Check size={13} aria-hidden="true" />}</span>
-              Team details
-            </li>
-            <li className={step === 2 ? 'is-active' : ''} aria-current={step === 2 ? 'step' : undefined}>
-              <span className="steps-num">2</span>
-              Pay and confirm
-            </li>
-          </ol>
-        )}
+        <ol ref={stepsRef} className="steps" aria-label="Registration steps">
+          {STEPS.map((label, i) => {
+            const n = i + 1;
+            return (
+              <li
+                key={label}
+                className={n === current ? 'is-active' : n < current ? 'is-done' : ''}
+                aria-current={n === current ? 'step' : undefined}
+              >
+                <span className="steps-num">{n < current ? <Check size={13} aria-hidden="true" /> : n}</span>
+                {label}
+              </li>
+            );
+          })}
+        </ol>
 
         <div
           ref={panelRef}
           className="register-panel"
           role="group"
           tabIndex={-1}
-          aria-label={
-            view === 'done'
-              ? 'Registration received'
-              : view === 'pay'
-                ? 'Step 2 of 2: pay and confirm'
-                : 'Step 1 of 2: team details'
-          }
+          aria-label={`Step ${current} of ${STEPS.length}: ${STEPS[current - 1]}`}
         >
           {status === 'success' ? (
             <div className="register-done" role="status">
-              <h3>Registration received, {teamName}.</h3>
+              <h3>One last step: join the community</h3>
               <p>
-                {sizeLabel(teamSize)} · ₹{amount} · UTR <code>{utr}</code>. We’ll check the payment and confirm your place on
-                email or WhatsApp. Take a screenshot of your pass for your records.
+                We’ve received the registration for <strong>{teamName}</strong>. Now join our WhatsApp community so you
+                don’t miss event updates. Ask your teammates to join too.
               </p>
               <div className="actions">
-                <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="btn btn-primary">
+                <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="btn btn-primary btn-lg">
                   <MessageCircle size={16} aria-hidden="true" />
-                  Join the WhatsApp community
+                  Join WhatsApp community
                 </a>
                 <button
                   type="button"
-                  className="btn btn-ghost"
+                  className="btn btn-ghost btn-lg"
                   onClick={registerAnother}
                 >
                   Register another team
                 </button>
               </div>
+              <p className="register-receipt">
+                {sizeLabel(teamSize)} · ₹{amount} · UTR <code>{utr}</code>. We’ll check the payment and confirm your place on
+                email or WhatsApp. Take a screenshot for your records.
+              </p>
             </div>
           ) : step === 1 ? (
             <form className="register-form" onSubmit={handleNextStep}>

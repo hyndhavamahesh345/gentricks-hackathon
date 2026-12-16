@@ -14,6 +14,7 @@ import {
   prizes,
   recognition,
   rules,
+  sponsors,
   tracks,
 } from './data';
 
@@ -137,14 +138,18 @@ function App() {
           </div>
 
           <div className="wrap sponsor-line">
-            <span>Prizes by</span>
-            <a href="https://codecrafters.io" target="_blank" rel="noreferrer" className="sponsor-logo" aria-label="CodeCrafters">
-              <img src="/codecrafters-logo.png" alt="CodeCrafters" />
-            </a>
-            <span>Sponsor track by</span>
-            <a href="https://graphify.com/" target="_blank" rel="noreferrer" className="sponsor-word">
-              Graphify
-            </a>
+            <span>In collaboration with</span>
+            {sponsors.map((s) => (
+              <a
+                key={s.name}
+                href={s.href}
+                target="_blank"
+                rel="noreferrer"
+                className={s.logo ? 'sponsor-logo' : 'sponsor-word'}
+              >
+                {s.logo ? <img src={s.logo} alt={s.name} /> : s.name}
+              </a>
+            ))}
           </div>
         </section>
 
