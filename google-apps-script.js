@@ -106,7 +106,7 @@ function saveChallenge(data) {
   var team = clean(data.teamName);
   var link = clean(data.link).replace(/[?#].*$/, '').replace(/\/+$/, '');
 
-  if (!challenge || !team) return { ok: false, error: 'Enter your team name.' };
+  if (!challenge || !team) return { ok: false, error: 'Enter your name or team name.' };
   if (!/^https:\/\/([a-z]+\.)?(instagram\.com|linkedin\.com|lnkd\.in)\/\S+$/i.test(link)) {
     return { ok: false, error: 'Paste the full link to your Instagram or LinkedIn post.' };
   }
@@ -115,14 +115,14 @@ function saveChallenge(data) {
   var teams = registrationSheet().getDataRange().getValues().slice(1);
   var sheet = book.getSheetByName(CHALLENGES_TAB) || book.insertSheet(CHALLENGES_TAB, book.getSheets().length);
   if (sheet.getLastRow() === 0) {
-    sheet.appendRow(['Timestamp', 'Challenge', 'Team', 'Post Link', 'Registered Team?', 'Status']);
+    sheet.appendRow(['Timestamp', 'Challenge', 'Name / Team', 'Post Link', 'Registered Team?', 'Status']);
   }
 
   var rows = sheet.getDataRange().getValues();
   for (var i = 1; i < rows.length; i++) {
     if (String(rows[i][3]).trim() !== link) continue;
     if (same(rows[i][2], team)) return { ok: true };
-    return { ok: false, error: 'Another team has already entered this post.' };
+    return { ok: false, error: 'Someone else has already entered this post.' };
   }
 
   var registered = teams.some(function (row) { return same(row[COL_TEAM], team); });

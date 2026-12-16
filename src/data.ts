@@ -60,13 +60,13 @@ export const schedule = [
 /** Each challenge runs from `opens` until `closes`, both in IST. */
 export const challenges = [
   {
-    name: 'Show your pass',
+    name: 'Fix an app you use',
     platform: 'Instagram',
     dates: '21–27 Dec',
     opensOn: '21 Dec',
     opens: '2026-12-21T00:00:00+05:30',
     closes: '2026-12-28T00:00:00+05:30',
-    copy: 'Register, post a screenshot of your builder pass and tag Gentricks. Crop out your UTR and payment details.',
+    copy: 'Pick an app you use every day and post one thing you’d change about it. A sketch, screenshot or short reel all work. Tag Gentricks.',
   },
   {
     name: 'Meet the team',

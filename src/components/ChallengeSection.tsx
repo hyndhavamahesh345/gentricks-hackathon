@@ -60,12 +60,12 @@ function EntryForm({ challenge }: { challenge: Challenge }) {
     <form className="register-panel challenge-form" onSubmit={submit}>
       <h3>Enter “{challenge.name}”</h3>
       <label className="field">
-        <span>Team name</span>
+        <span>Your name or team name</span>
         <input
           required
           pattern=".*\S.*"
-          title="Enter the team name you registered with"
-          placeholder="The name you registered with"
+          title="Enter your name or team name"
+          placeholder="Use your team name if you’ve registered"
           value={teamName}
           onChange={(e) => setTeamName(e.target.value)}
         />
@@ -157,8 +157,9 @@ export function ChallengeSection() {
             </a>
           </div>
           <p className="challenge-note">
-            Challenges are optional. They don’t affect your entry or the hackathon judging, and following us isn’t
-            required to win. They aren’t sponsored or run by Instagram or LinkedIn.
+            Anyone can enter, even before registering. Challenges are optional: they don’t affect your registration or the
+            hackathon judging, and following us isn’t required to win. They aren’t sponsored or run by Instagram or
+            LinkedIn.
           </p>
         </div>
       </div>
