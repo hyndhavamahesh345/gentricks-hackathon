@@ -1,6 +1,7 @@
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ChallengeSection } from './components/ChallengeSection';
+import { Journey } from './components/Journey';
 import { Pass } from './components/Pass';
 import { RegisterSection } from './components/RegisterSection';
 import {
@@ -208,28 +209,7 @@ function App() {
             <h2 id="schedule-title" className="section-title">
               How it runs
             </h2>
-            <ol className="day">
-              <li className="day-step">
-                <span className="day-time">Now</span>
-                <h3>Register</h3>
-                <p>Claim a pass for your team of 1 to 5 members.</p>
-              </li>
-              <li className="day-step is-live">
-                <span className="day-time">{EVENT.date}</span>
-                <h3>Build starts</h3>
-                <p>Design, code and ship your software product online.</p>
-              </li>
-              <li className="day-step">
-                <span className="day-time">Deadline</span>
-                <h3>Submit</h3>
-                <p>Public GitHub repo and a working demo video, before the official deadline.</p>
-              </li>
-              <li className="day-step">
-                <span className="day-time">After</span>
-                <h3>Results</h3>
-                <p>Single-round judging, winners and certificates.</p>
-              </li>
-            </ol>
+            <Journey />
           </div>
         </section>
 

@@ -951,47 +951,130 @@ button {
 }
 
 /* The day */
-.day {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 24px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.day-status {
+  max-width: 62ch;
+  margin: 16px 0 0;
+  color: var(--muted);
 }
 
-.day::before {
-  content: '';
-  position: absolute;
-  top: 7px;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, var(--line-2), var(--pass) 38%, var(--pass) 62%, var(--line-2));
+.day-status strong {
+  color: var(--text);
+}
+
+/* Each step owns the stretch of road to the next one. --at is how far along it we are today. */
+.day {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 88px 0 0;
+  list-style: none;
 }
 
 .day-step {
   position: relative;
-  padding-top: 36px;
+  padding: 40px 24px 0 0;
 }
 
-.day-step::before {
+.day-road,
+.day-road::after {
+  position: absolute;
+  top: 10px;
+  left: 0;
+  width: 100%;
+  border-top: 2px dashed var(--line-2);
+}
+
+.day-step:last-child .day-road {
+  display: none;
+}
+
+.day-road::after {
   content: '';
+  top: -2px;
+  width: calc(var(--at) * 100%);
+  border-top: 2px solid var(--pass);
+  transition: width 1.2s var(--ease);
+}
+
+.day-dot {
   position: absolute;
   top: 0;
   left: 0;
-  width: 16px;
-  height: 16px;
-  border: 2px solid var(--line-2);
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #4a5573;
   border-radius: 50%;
+  background: var(--ink);
+  color: var(--pass-ink);
+}
+
+.is-done .day-dot,
+.is-current .day-dot {
+  border-color: var(--pass);
+  background: var(--pass);
+}
+
+.is-current .day-dot {
   background: var(--ink);
 }
 
-.day-step.is-live::before {
-  border-color: var(--pass);
+.is-current .day-dot::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
   background: var(--pass);
-  box-shadow: 0 0 0 6px rgba(255, 213, 0, 0.15);
+}
+
+/* The travelling ticket: a small builder pass marking today. */
+.day-ticket {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: calc(var(--at) * 100% - 26px);
+  z-index: 1;
+  display: grid;
+  padding: 8px 18px 9px;
+  border-radius: 8px;
+  background: var(--pass);
+  color: var(--pass-ink);
+  line-height: 1.25;
+  white-space: nowrap;
+  rotate: -3deg;
+  transform-origin: 26px 100%;
+  -webkit-mask: radial-gradient(circle 5px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 5px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 5px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 5px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+  transition: left 1.2s var(--ease);
+}
+
+.day-ticket small {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+}
+
+.day-ticket strong {
+  font-family: var(--display);
+  font-size: var(--t-sm);
+  letter-spacing: -0.02em;
+}
+
+/* Pin from the ticket down to the road */
+.day-pin {
+  position: absolute;
+  top: -10px;
+  left: calc(var(--at) * 100% - 1px);
+  width: 2px;
+  height: 21px;
+  background: var(--pass);
+  transition: left 1.2s var(--ease);
+}
+
+/* Before it scrolls into view, the ticket waits at the start of its stretch. */
+.day[data-reveal]:not(.is-in) .is-current {
+  --at: 0 !important;
 }
 
 .day-time {
@@ -1002,7 +1085,7 @@ button {
   font-size: var(--t-xs);
 }
 
-.day-step.is-live .day-time {
+.day-time.is-on {
   color: var(--pass);
 }
 
@@ -1012,28 +1095,52 @@ button {
 }
 
 .day-step p {
+  max-width: 34ch;
   color: var(--muted);
   font-size: var(--t-sm);
 }
 
 @media (max-width: 760px) {
   .day {
-    grid-template-columns: 1fr;
-    gap: 28px;
-  }
-
-  .day::before {
-    top: 0;
-    bottom: 0;
-    left: 7px;
-    right: auto;
-    width: 2px;
-    height: auto;
-    background: linear-gradient(180deg, var(--line-2), var(--pass) 30%, var(--pass) 60%, var(--line-2));
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 32px;
   }
 
   .day-step {
-    padding: 0 0 0 40px;
+    padding: 0 0 32px 40px;
+  }
+
+  .day-step:last-child {
+    padding-bottom: 0;
+  }
+
+  .day-road,
+  .day-road::after {
+    top: 0;
+    left: 10px;
+    width: 0;
+    height: 100%;
+    border-top: 0;
+    border-left: 2px dashed var(--line-2);
+  }
+
+  .day-road::after {
+    left: -2px;
+    height: calc(var(--at) * 100%);
+    border-left: 2px solid var(--pass);
+    transition: height 1.2s var(--ease);
+  }
+
+  .day-ticket {
+    position: relative;
+    bottom: auto;
+    left: auto;
+    width: fit-content;
+    margin-bottom: 14px;
+  }
+
+  .day-pin {
+    display: none;
   }
 }
 

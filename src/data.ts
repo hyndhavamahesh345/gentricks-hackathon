@@ -2,6 +2,7 @@ export const EVENT = {
   name: 'Gentricks Online Hackathon',
   date: '22 Jan 2027',
   startsAt: '2027-01-22T00:00:00+05:30',
+  endsAt: '2027-01-23T00:00:00+05:30',
   /** New registrations stop at this moment. Anyone already on the payment step can still finish. */
   registrationClosesAt: '2027-01-22T00:00:00+05:30',
   fee: 99,
@@ -50,13 +51,6 @@ export const tracks = [
   },
 ];
 
-export const schedule = [
-  { title: 'Register', copy: 'Sign up as a team of 1 to 5 members.', when: 'Open now' },
-  { title: 'Build online', copy: 'Design, code and ship your software product.', when: EVENT.date },
-  { title: 'Submit', copy: 'Share a public GitHub repo and a working demo video before the deadline.', when: EVENT.date },
-  { title: 'Results', copy: 'Single-round judging, final results and certificates.', when: 'After judging' },
-];
-
 /** Each challenge runs from `opens` until `closes`, both in IST. */
 export const challenges = [
   {
@@ -95,6 +89,14 @@ export const challenges = [
     closes: '2027-01-18T00:00:00+05:30',
     copy: 'Post a short reel of something you’ve built, or the setup you’ll build on.',
   },
+];
+
+/** "How it runs": the timeline lights up each stage once its `from` time passes. */
+export const schedule = [
+  { title: 'Register', when: 'Open now', from: '2026-12-15T00:00:00+05:30', copy: 'Claim a pass for your team of 1 to 5 members.' },
+  { title: 'Warm up', when: '21 Dec – 17 Jan', from: challenges[0].opens, copy: 'Take on optional weekly challenges on Instagram and LinkedIn.' },
+  { title: 'Build and submit', when: EVENT.date, from: EVENT.startsAt, copy: 'Ship your product online, then send a public GitHub repo and a working demo video.' },
+  { title: 'Results', when: 'After judging', from: EVENT.endsAt, copy: 'Single-round judging, winners and certificates.' },
 ];
 
 export const areChallengesOver = () => Date.now() >= Date.parse(challenges[challenges.length - 1].closes);
