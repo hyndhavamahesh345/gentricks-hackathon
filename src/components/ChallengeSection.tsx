@@ -110,6 +110,12 @@ export function ChallengeSection() {
         Four weekly challenges before the hackathon. We pick the best post each week, feature it on our Instagram and
         LinkedIn, and send the winner a Challenge Winner certificate.
       </p>
+      {!areChallengesOver() && (
+        <p className="challenges-how">
+          <strong>How to enter:</strong> post on the platform shown, tag Gentricks, then submit your post link here before
+          the week ends.
+        </p>
+      )}
 
       <ol className="challenges">
         {challenges.map((c) => {

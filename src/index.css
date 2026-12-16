@@ -511,12 +511,21 @@ button {
 /* ---------- Warm-up challenges ---------- */
 .challenges-intro {
   max-width: 62ch;
-  margin: 16px 0 32px;
+  margin: 16px 0;
   color: var(--muted);
 }
 
+.challenges-how {
+  max-width: 62ch;
+  color: var(--muted);
+}
+
+.challenges-how strong {
+  color: var(--text);
+}
+
 .challenges {
-  margin: 0;
+  margin: 32px 0 0;
   padding: 0;
   list-style: none;
   border-top: 1px solid var(--line);
