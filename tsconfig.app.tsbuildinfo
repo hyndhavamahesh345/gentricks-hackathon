@@ -1,1 +1,1 @@
-{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/registersection.tsx"],"version":"6.0.3"}
+{"root":["./src/app.tsx","./src/data.ts","./src/main.tsx","./src/vite-env.d.ts","./src/components/pass.tsx","./src/components/registersection.tsx","./src/lib/motion.ts"],"version":"6.0.3"}

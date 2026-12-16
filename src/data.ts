@@ -1,0 +1,84 @@
+export const EVENT = {
+  name: 'Gentricks Online Hackathon',
+  date: '22 Jan 2027',
+  startsAt: '2027-01-22T00:00:00+05:30',
+  /** New registrations stop at this moment. Anyone already on the payment step can still finish. */
+  registrationClosesAt: '2027-01-22T00:00:00+05:30',
+  fee: 99,
+};
+
+export const isRegistrationOpen = () => Date.now() < Date.parse(EVENT.registrationClosesAt);
+
+export const WHATSAPP_URL = 'https://chat.whatsapp.com/F6F4Z2NukhG52S7xP9on9J';
+export const MAIN_SITE = 'https://gentricks.in';
+export const SUPPORT_EMAIL = 'support@gentricks.in';
+
+export const navLinks = [
+  { label: 'About', href: '#about' },
+  { label: 'Tracks', href: '#tracks' },
+  { label: 'Schedule', href: '#schedule' },
+  { label: 'Prizes', href: '#prizes' },
+  { label: 'FAQ', href: '#faq' },
+];
+
+export const sponsors = [
+  { name: 'CodeCrafters', href: 'https://codecrafters.io', logo: '/codecrafters-logo.png' },
+  { name: 'Graphify', href: 'https://graphify.com/', logo: '' },
+];
+
+export const audience = [
+  { title: 'Students', copy: 'College students who want to build a real project and ship it with peers.' },
+  { title: 'Developers', copy: 'Frontend, backend, AI and full-stack engineers turning ideas into working code.' },
+  { title: 'Entrepreneurs', copy: 'Early founders testing a product idea and looking for co-builders.' },
+];
+
+export const tracks = [
+  {
+    label: 'Track 1',
+    name: 'Build your own system',
+    copy: 'Any original software product: web or mobile apps, AI/ML tools, developer utilities, SaaS or automation that solves a real problem.',
+    tags: ['Web & mobile', 'AI / ML', 'Dev tools', 'Automation'],
+  },
+  {
+    label: 'Track 2 · Sponsor track',
+    name: 'Graphify track',
+    copy: 'Build a software product or system powered by Graphify. Software only; hardware and physical prototypes aren’t included.',
+    tags: ['Graphify', 'Software only'],
+  },
+];
+
+export const schedule = [
+  { title: 'Register', copy: 'Sign up as a team of 1 to 5 members.', when: 'Open now' },
+  { title: 'Build online', copy: 'Design, code and ship your software product.', when: EVENT.date },
+  { title: 'Submit', copy: 'Share a public GitHub repo and a working demo video before the deadline.', when: EVENT.date },
+  { title: 'Results', copy: 'Single-round judging, final results and certificates.', when: 'After judging' },
+];
+
+export const prizes = [
+  { place: '1st', title: '2-year VIP CodeCrafters membership', copy: 'For every member of the winning team. Unlocks all CodeCrafters challenges.' },
+  { place: '2nd', title: '1-year VIP CodeCrafters membership', copy: 'For every member of the second-place team.' },
+  { place: '3rd', title: '6-month VIP CodeCrafters membership', copy: 'For every member of the third-place team.' },
+];
+
+export const recognition = [
+  { title: 'Certificates for every valid submission', copy: 'Everyone who completes and submits a valid project gets an official certificate.' },
+  { title: 'Top team certificates', copy: 'Standout teams picked after demos and judging get top-team recognition.' },
+];
+
+export const rules = [
+  { title: 'Software only', copy: 'Only software systems and digital products are eligible. No hardware or physical prototypes.' },
+  { title: 'Original work', copy: 'All code, designs and assets must be your team’s own, made for this hackathon.' },
+  { title: 'Repo and demo video', copy: 'Every submission needs a public GitHub repository and a short working demo video.' },
+  { title: 'Teams of 1–5 members', copy: 'Each team can have 1 to 5 members from anywhere in India.' },
+  { title: 'One deadline', copy: `Projects must be submitted before the official deadline on ${EVENT.date}.` },
+  { title: 'Code of conduct', copy: 'Respect participants, mentors and organisers. Harassment or plagiarism means disqualification.' },
+];
+
+export const faq = [
+  { q: 'Who can take part?', a: 'Students, developers and early founders from anywhere in India. You don’t need to be from a particular college or city.' },
+  { q: 'Can I take part alone?', a: 'Yes. Teams can have 1 to 5 members, so a team of 1 is fine.' },
+  { q: 'How much does it cost?', a: '₹99 per person, paid by UPI when you register on this page.' },
+  { q: 'What do I need to submit?', a: 'A public GitHub repository and a short video showing your product working.' },
+  { q: 'Can I build hardware?', a: 'No. Both tracks are for software systems and digital products only.' },
+  { q: 'Will I get a certificate?', a: 'Yes, if you complete and submit a valid project. Top teams get an additional recognition certificate.' },
+];

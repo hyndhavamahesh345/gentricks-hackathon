@@ -1,27 +1,70 @@
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Copy, ExternalLink, MessageCircle } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowLeft, ArrowRight, Check, Copy, ExternalLink, MessageCircle } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { EVENT, WHATSAPP_URL, isRegistrationOpen } from '../data';
+import { clearDraft, loadDraft, saveDraft, type TeamSize } from '../lib/draft';
+import { Pass } from './Pass';
 
-const FEE_PER_PERSON = 99;
+const FEE_PER_PERSON = EVENT.fee;
 const UPI_ID = (import.meta.env.VITE_UPI_ID || '6305081722@ybl').trim();
 const UPI_NAME = (import.meta.env.VITE_UPI_NAME || 'GENTRICKS').trim();
 const WEBHOOK_URL = (import.meta.env.VITE_GOOGLE_SHEET_WEBHOOK_URL || '').trim();
-const WHATSAPP_URL = 'https://chat.whatsapp.com/F6F4Z2NukhG52S7xP9on9J';
+const CAN_REGISTER = Boolean(WEBHOOK_URL) && !WEBHOOK_URL.includes('YOUR_SCRIPT_ID');
+
+// Browser-checked patterns, so mistakes are caught before anyone pays.
+const NOT_BLANK = '.*\\S.*';
+const EMAIL_PATTERN = '[^@\\s]+@[^@\\s]+\\.[^@\\s.]{2,}';
+const PHONE_PATTERN = '\\s*(\\+?91[\\s\\-]*|0)?[6-9]([\\s\\-]*[0-9]){9}\\s*';
 
 export function RegisterSection() {
-  const [step, setStep] = useState<1 | 2>(1);
-  const [teamSize, setTeamSize] = useState<1 | 2 | 3 | 4 | 5>(1);
-  const [teamName, setTeamName] = useState('');
-  const [leaderName, setLeaderName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [cityCollege, setCityCollege] = useState('');
-  const [track, setTrack] = useState('Software Product');
-  const [members, setMembers] = useState<string[]>(['', '', '', '']);
-  const [utr, setUtr] = useState('');
+  const [draft] = useState(loadDraft);
+  const [step, setStep] = useState<1 | 2>(CAN_REGISTER ? draft.step : 1);
+  const [teamSize, setTeamSize] = useState<TeamSize>(draft.teamSize);
+  const [teamName, setTeamName] = useState(draft.teamName);
+  const [leaderName, setLeaderName] = useState(draft.leaderName);
+  const [email, setEmail] = useState(draft.email);
+  const [phone, setPhone] = useState(draft.phone);
+  const [cityCollege, setCityCollege] = useState(draft.cityCollege);
+  const [track, setTrack] = useState(draft.track);
+  const [members, setMembers] = useState<string[]>(draft.members);
+  const [utr, setUtr] = useState(draft.utr);
   const [copied, setCopied] = useState(false);
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
 
+  const panelRef = useRef<HTMLDivElement>(null);
+  const view = status === 'success' ? 'done' : step === 2 ? 'pay' : 'details';
+  const lastView = useRef('details');
+
+  // Phones often reload the page after a trip to the UPI app, so keep what was typed.
+  useEffect(() => {
+    if (status === 'success') clearDraft();
+    else saveDraft({ step, teamSize, teamName, leaderName, email, phone, cityCollege, track, members, utr });
+  }, [status, step, teamSize, teamName, leaderName, email, phone, cityCollege, track, members, utr]);
+
+  // Bring the new step into view and tell screen readers about it.
+  useEffect(() => {
+    if (lastView.current === view) return;
+    lastView.current = view;
+    panelRef.current?.focus({ preventScroll: true });
+    panelRef.current?.scrollIntoView({ block: 'start' });
+  }, [view]);
+
+  const registerAnother = () => {
+    setTeamSize(1);
+    setTeamName('');
+    setLeaderName('');
+    setEmail('');
+    setPhone('');
+    setCityCollege('');
+    setTrack('Software Product');
+    setMembers(['', '', '', '']);
+    setUtr('');
+    setStep(1);
+    setStatus('idle');
+  };
+
+  const open = isRegistrationOpen();
+  const canContinue = CAN_REGISTER && open;
   const amount = teamSize * FEE_PER_PERSON;
   const hasUpi = Boolean(UPI_ID && UPI_ID !== 'your-upi-id@bank');
   const noteText = teamName.trim() ? `Gentricks Hackathon - ${teamName.trim()}` : 'Gentricks Online Hackathon';
@@ -46,6 +89,7 @@ export function RegisterSection() {
 
   const handleNextStep = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!canContinue) return;
     setErrorMsg('');
     setStep(2);
   };
@@ -54,11 +98,12 @@ export function RegisterSection() {
     e.preventDefault();
     setErrorMsg('');
 
-    const cleanUtr = utr.trim();
-    if (cleanUtr.length < 8) {
-      setErrorMsg('Please enter a valid UPI Transaction / UTR ID.');
+    const cleanUtr = utr.replace(/\s/g, '');
+    if (!/^\d{12}$/.test(cleanUtr)) {
+      setErrorMsg('Enter the 12-digit UTR from your payment receipt. It has numbers only.');
       return;
     }
+    setUtr(cleanUtr);
 
     setStatus('submitting');
     const payload = {
@@ -75,108 +120,111 @@ export function RegisterSection() {
     };
 
     try {
-      if (WEBHOOK_URL && !WEBHOOK_URL.includes('YOUR_SCRIPT_ID')) {
-        await fetch(WEBHOOK_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload),
-        });
-      } else {
-        const existing = JSON.parse(localStorage.getItem('gentricks_hackathon_registrations') || '[]');
-        existing.push({ ...payload, submittedAt: new Date().toISOString() });
-        localStorage.setItem('gentricks_hackathon_registrations', JSON.stringify(existing));
+      // text/plain avoids a CORS preflight, which Apps Script can't answer. The reply itself is readable.
+      const res = await fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+      });
+      const result = (await res.json()) as { ok?: boolean; error?: string };
+      if (result.ok !== true) {
+        setStatus('error');
+        setErrorMsg(result.error || 'Could not save your registration. Please try again.');
+        return;
       }
       setStatus('success');
     } catch {
       setStatus('error');
-      setErrorMsg('Could not submit right now. Please try again or reach out on WhatsApp.');
+      setErrorMsg('We couldn’t confirm your registration. Don’t pay again: press the button to retry, or message us on WhatsApp.');
     }
   };
 
+  const sizeLabel = (n: number) => (n === 1 ? '1 member' : `${n} members`);
+  const trackName = track === 'Graphify Track' ? 'Graphify' : 'Own system';
+
   return (
-    <div className="register-panel">
-      <div className="register-panel-head">
-        <div>
-          <p className="eyebrow">
-            <span className="eyebrow-dot" aria-hidden="true" />
-            07 / Register
-          </p>
-          <h2 id="register-heading">Register Your Team</h2>
-          <p className="register-sub">
-            {step === 1
-              ? 'Enter your team and participant details to continue.'
-              : `Complete payment (₹${FEE_PER_PERSON} per person) via UPI and enter your 12-digit UTR ID.`}
-          </p>
-        </div>
+    <div className="register-grid">
+      <div className="register-main">
+        <h2 id="register-heading" className="section-title">
+          Claim your pass
+        </h2>
+        <p className="register-intro">
+          Fill in your team and watch your pass update. Then pay ₹{FEE_PER_PERSON} per person by UPI and enter the
+          payment reference. We confirm every team on email or WhatsApp.
+        </p>
 
         {status !== 'success' && (
-          <div className="step-indicator" aria-label="Registration steps">
-            <div className={`step-pill ${step === 1 ? 'is-active' : 'is-done'}`}>
-              <span className="step-pill-num">01</span>
-              <span>Team Details</span>
-            </div>
-            <span className="step-divider" aria-hidden="true">→</span>
-            <div className={`step-pill ${step === 2 ? 'is-active' : ''}`}>
-              <span className="step-pill-num">02</span>
-              <span>Pay &amp; Confirm</span>
-            </div>
-          </div>
+          <ol className="steps" aria-label="Registration steps">
+            <li className={step === 1 ? 'is-active' : 'is-done'} aria-current={step === 1 ? 'step' : undefined}>
+              <span className="steps-num">{step === 1 ? '1' : <Check size={13} aria-hidden="true" />}</span>
+              Team details
+            </li>
+            <li className={step === 2 ? 'is-active' : ''} aria-current={step === 2 ? 'step' : undefined}>
+              <span className="steps-num">2</span>
+              Pay and confirm
+            </li>
+          </ol>
         )}
-      </div>
 
-      {status === 'success' ? (
-        <div className="register-success" role="status">
-          <CheckCircle2 size={32} aria-hidden="true" />
-          <div>
-            <h3>Registration Submitted</h3>
-            <p>
-              We received your registration for <strong>{teamName}</strong> (Team of {teamSize} · ₹{amount}) with UTR{' '}
-              <code>{utr}</code>. Our team will verify the payment and confirm via email/WhatsApp.
-            </p>
-            <div className="register-success-actions">
-              <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="btn btn-primary">
-                <MessageCircle size={16} aria-hidden="true" />
-                Join WhatsApp Community
-              </a>
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={() => {
-                  setStatus('idle');
-                  setStep(1);
-                  setUtr('');
-                }}
-              >
-                Register Another Team
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : step === 1 ? (
-        <form className="register-step1" onSubmit={handleNextStep}>
-          <div className="register-form-fields">
-            <div className="field">
-              <span>Team Size *</span>
-              <div className="size-selector" role="group" aria-label="Team size">
-                {([1, 2, 3, 4, 5] as const).map((n) => (
-                  <button
-                    key={n}
-                    type="button"
-                    className={`size-btn ${teamSize === n ? 'is-active' : ''}`}
-                    onClick={() => setTeamSize(n)}
-                  >
-                    <strong>{n === 1 ? '1 Solo' : `${n} Members`}</strong>
-                  </button>
-                ))}
+        <div
+          ref={panelRef}
+          className="register-panel"
+          role="group"
+          tabIndex={-1}
+          aria-label={
+            view === 'done'
+              ? 'Registration received'
+              : view === 'pay'
+                ? 'Step 2 of 2: pay and confirm'
+                : 'Step 1 of 2: team details'
+          }
+        >
+          {status === 'success' ? (
+            <div className="register-done" role="status">
+              <h3>Registration received, {teamName}.</h3>
+              <p>
+                {sizeLabel(teamSize)} · ₹{amount} · UTR <code>{utr}</code>. We’ll check the payment and confirm your place on
+                email or WhatsApp. Take a screenshot of your pass for your records.
+              </p>
+              <div className="actions">
+                <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="btn btn-primary">
+                  <MessageCircle size={16} aria-hidden="true" />
+                  Join the WhatsApp community
+                </a>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={registerAnother}
+                >
+                  Register another team
+                </button>
               </div>
             </div>
+          ) : step === 1 ? (
+            <form className="register-form" onSubmit={handleNextStep}>
+              <div className="field field-full">
+                <span id="size-label">Team size</span>
+                <div className="size-picker" role="group" aria-labelledby="size-label">
+                  {([1, 2, 3, 4, 5] as const).map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      className="size-btn"
+                      aria-pressed={teamSize === n}
+                      onClick={() => setTeamSize(n)}
+                    >
+                      {sizeLabel(n)}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-            <div className="form-row">
               <label className="field">
-                <span>Team Name *</span>
+                <span>Team name</span>
                 <input
                   required
+                  pattern={NOT_BLANK}
+                  title="Enter your team name"
                   placeholder="e.g. ByteBuilders"
                   value={teamName}
                   onChange={(e) => setTeamName(e.target.value)}
@@ -184,43 +232,48 @@ export function RegisterSection() {
               </label>
 
               <label className="field">
-                <span>Track *</span>
+                <span>Track</span>
                 <select value={track} onChange={(e) => setTrack(e.target.value)}>
-                  <option value="Software Product">Track 01 — Build Your Own System (Software Only)</option>
-                  <option value="Graphify Track">Track 02 — Graphify Track</option>
+                  <option value="Software Product">Build your own system</option>
+                  <option value="Graphify Track">Graphify track</option>
                 </select>
               </label>
-            </div>
 
-            <div className="form-row">
               <label className="field">
-                <span>Team Leader Name *</span>
+                <span>Team leader’s name</span>
                 <input
                   required
-                  placeholder="Team leader full name"
+                  pattern={NOT_BLANK}
+                  title="Enter the team leader’s full name"
+                  autoComplete="name"
+                  placeholder="Full name"
                   value={leaderName}
                   onChange={(e) => setLeaderName(e.target.value)}
                 />
               </label>
 
               <label className="field">
-                <span>Email Address *</span>
+                <span>Email</span>
                 <input
                   required
                   type="email"
+                  pattern={EMAIL_PATTERN}
+                  title="Enter a full email address, like you@example.com"
+                  autoComplete="email"
                   placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
               </label>
-            </div>
 
-            <div className="form-row">
               <label className="field">
-                <span>WhatsApp / Phone Number *</span>
+                <span>WhatsApp number</span>
                 <input
                   required
                   type="tel"
+                  pattern={PHONE_PATTERN}
+                  title="Enter a 10-digit Indian mobile number"
+                  autoComplete="tel"
                   placeholder="+91 98765 43210"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
@@ -228,126 +281,129 @@ export function RegisterSection() {
               </label>
 
               <label className="field">
-                <span>College / City *</span>
+                <span>College or city</span>
                 <input
                   required
-                  placeholder="e.g. Hyderabad / IIT / NIT"
+                  pattern={NOT_BLANK}
+                  title="Enter your college or city"
+                  placeholder="e.g. Hyderabad"
                   value={cityCollege}
                   onChange={(e) => setCityCollege(e.target.value)}
                 />
               </label>
-            </div>
 
-            {teamSize > 1 && (
-              <div className="members-group">
-                <span className="members-label">Teammate Names (Optional now, can update later)</span>
-                <div className="form-row">
-                  {Array.from({ length: teamSize - 1 }).map((_, idx) => (
-                    <label key={idx} className="field">
-                      <span>Member {idx + 2} Name</span>
-                      <input
-                        placeholder={`Teammate ${idx + 2} full name`}
-                        value={members[idx]}
-                        onChange={(e) => handleMemberChange(idx, e.target.value)}
-                      />
-                    </label>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div className="step-footer">
-              <div className="step-total">
-                <span>Selected</span>
-                <strong>{teamSize === 1 ? '1 Solo' : `${teamSize} Members`}</strong>
-              </div>
-              <button type="submit" className="btn btn-primary step-next-btn">
-                Next
-                <ArrowRight size={16} aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-        </form>
-      ) : (
-        <form className="register-step2" onSubmit={handleSubmit}>
-          <div className="step2-summary-bar">
-            <div className="step2-summary-info">
-              <strong>{teamName}</strong>
-              <span>
-                {leaderName} · {teamSize} {teamSize === 1 ? 'Solo' : 'Members'} · {track}
-              </span>
-            </div>
-            <button type="button" className="btn btn-secondary step-back-btn" onClick={() => setStep(1)}>
-              <ArrowLeft size={15} aria-hidden="true" />
-              Edit Details
-            </button>
-          </div>
-
-          <div className="step2-grid">
-            <aside className="upi-card" aria-label="UPI Payment Details">
-              <div className="upi-card-top">
-                <span className="upi-label">Scan &amp; Pay via UPI</span>
-                <strong className="upi-amount">₹{amount}</strong>
-              </div>
-              <p className="upi-breakdown">
-                {teamSize} {teamSize === 1 ? 'participant' : 'participants'} × ₹{FEE_PER_PERSON}
-              </p>
-
-              <div className="upi-qr-box">
-                <img src="/upi-scanner.jpg" alt={`Scan to pay ₹${amount} via PhonePe, GPay, or Paytm`} width={210} height={210} />
-              </div>
-
-              {hasUpi && (
-                <>
-                  <div className="upi-id-row">
-                    <code>{UPI_ID}</code>
-                    <button type="button" className="upi-copy-btn" onClick={handleCopyUpi}>
-                      {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-                      <span>{copied ? 'Copied' : 'Copy'}</span>
-                    </button>
+              {teamSize > 1 && (
+                <fieldset className="members field-full">
+                  <legend>Teammates (optional now, you can add them later)</legend>
+                  <div className="members-grid">
+                    {Array.from({ length: teamSize - 1 }).map((_, idx) => (
+                      <label key={idx} className="field">
+                        <span>Member {idx + 2}</span>
+                        <input
+                          placeholder="Full name"
+                          value={members[idx]}
+                          onChange={(e) => handleMemberChange(idx, e.target.value)}
+                        />
+                      </label>
+                    ))}
                   </div>
-
-                  <a href={upiUri} className="btn btn-secondary upi-intent-btn">
-                    Pay ₹{amount} in UPI App <ExternalLink size={15} aria-hidden="true" />
-                  </a>
-                </>
+                </fieldset>
               )}
-            </aside>
 
-            <div className="step2-confirm-box">
-              <p className="eyebrow">
-                <span className="eyebrow-dot" aria-hidden="true" />
-                Final Step
-              </p>
-              <h3>Enter Payment UTR to Confirm</h3>
-              <p className="step2-help">
-                After paying <strong>₹{amount}</strong> via PhonePe, GPay, or Paytm, copy the 12-digit UTR / Transaction
-                ID from your payment receipt and enter it below.
-              </p>
-
-              <label className="field">
-                <span>UPI Transaction / UTR ID *</span>
-                <input
-                  required
-                  placeholder="Enter 12-digit UTR number"
-                  value={utr}
-                  onChange={(e) => setUtr(e.target.value)}
-                />
-              </label>
-
-              {errorMsg && (
-                <p className="form-error" role="alert">
-                  {errorMsg}
+              {!canContinue && (
+                <p className="form-error field-full" role="alert">
+                  {open
+                    ? 'Registration isn’t available right now, so please don’t pay yet.'
+                    : 'Registration has closed, so please don’t pay.'}{' '}
+                  Questions? Ask in the{' '}
+                  <a href={WHATSAPP_URL} target="_blank" rel="noreferrer">
+                    WhatsApp community
+                  </a>
+                  .
                 </p>
               )}
 
-              <button type="submit" className="btn btn-primary register-submit" disabled={status === 'submitting'}>
-                {status === 'submitting' ? 'Submitting...' : `Complete Registration (₹${amount})`}
+              <div className="form-foot field-full">
+                <p className="form-total">
+                  Total <strong>₹{amount}</strong>
+                </p>
+                <button type="submit" className="btn btn-primary btn-lg" disabled={!canContinue}>
+                  Continue to payment
+                  <ArrowRight size={16} aria-hidden="true" />
+                </button>
+              </div>
+            </form>
+          ) : (
+            <form className="pay" onSubmit={handleSubmit}>
+              <button type="button" className="back-link" onClick={() => setStep(1)}>
+                <ArrowLeft size={15} aria-hidden="true" />
+                Edit team details
               </button>
-            </div>
-          </div>
-        </form>
-      )}
+
+              <div className="pay-grid">
+                <div className="upi" aria-label="UPI payment">
+                  <div className="upi-top">
+                    <span>Pay by UPI</span>
+                    <strong>₹{amount}</strong>
+                  </div>
+                  <p className="upi-breakdown">
+                    {teamSize} × ₹{FEE_PER_PERSON}. Enter ₹{amount} if your app doesn’t fill it in.
+                  </p>
+                  <div className="upi-qr">
+                    <img src="/upi-scanner.jpg" alt="UPI QR code to pay Gentricks" width={210} height={210} />
+                  </div>
+                  {hasUpi && (
+                    <>
+                      <div className="upi-id">
+                        <code>{UPI_ID}</code>
+                        <button type="button" className="upi-copy" onClick={handleCopyUpi}>
+                          {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+                          <span>{copied ? 'Copied' : 'Copy'}</span>
+                        </button>
+                      </div>
+                      <a href={upiUri} className="btn btn-ghost upi-app">
+                        Open a UPI app <ExternalLink size={15} aria-hidden="true" />
+                      </a>
+                    </>
+                  )}
+                </div>
+
+                <div className="confirm">
+                  <h3>Enter your payment reference</h3>
+                  <p>
+                    After paying <strong>₹{amount}</strong> in PhonePe, GPay or Paytm, copy the 12-digit UTR
+                    (numbers only) from the receipt and paste it here.
+                  </p>
+                  <label className="field">
+                    <span>UTR number</span>
+                    <input
+                      required
+                      inputMode="numeric"
+                      placeholder="12-digit UTR"
+                      value={utr}
+                      onChange={(e) => setUtr(e.target.value)}
+                    />
+                  </label>
+
+                  {errorMsg && (
+                    <p className="form-error" role="alert">
+                      {errorMsg}
+                    </p>
+                  )}
+
+                  <button type="submit" className="btn btn-primary btn-lg confirm-btn" disabled={status === 'submitting'}>
+                    {status === 'submitting' ? 'Submitting…' : `Complete registration · ₹${amount}`}
+                  </button>
+                </div>
+              </div>
+            </form>
+          )}
+        </div>
+      </div>
+
+      <aside className="register-pass" aria-label="Your pass preview">
+        <Pass team={teamName} leader={leaderName} track={trackName} size={teamSize} stamped={status === 'success'} />
+      </aside>
     </div>
   );
 }
