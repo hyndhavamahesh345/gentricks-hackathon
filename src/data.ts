@@ -12,11 +12,14 @@ export const isRegistrationOpen = () => Date.now() < Date.parse(EVENT.registrati
 export const WHATSAPP_URL = 'https://chat.whatsapp.com/F6F4Z2NukhG52S7xP9on9J';
 export const MAIN_SITE = 'https://gentricks.in';
 export const SUPPORT_EMAIL = 'support@gentricks.in';
+export const INSTAGRAM_URL = 'https://www.instagram.com/gentricks__/';
+export const LINKEDIN_URL = 'https://www.linkedin.com/company/gentricks/';
 
 export const navLinks = [
   { label: 'About', href: '#about' },
   { label: 'Tracks', href: '#tracks' },
   { label: 'Schedule', href: '#schedule' },
+  { label: 'Challenges', href: '#challenges' },
   { label: 'Prizes', href: '#prizes' },
   { label: 'FAQ', href: '#faq' },
 ];
@@ -53,6 +56,48 @@ export const schedule = [
   { title: 'Submit', copy: 'Share a public GitHub repo and a working demo video before the deadline.', when: EVENT.date },
   { title: 'Results', copy: 'Single-round judging, final results and certificates.', when: 'After judging' },
 ];
+
+/** Each challenge runs from `opens` until `closes`, both in IST. */
+export const challenges = [
+  {
+    name: 'Show your pass',
+    platform: 'Instagram',
+    dates: '21–27 Dec',
+    opensOn: '21 Dec',
+    opens: '2026-12-21T00:00:00+05:30',
+    closes: '2026-12-28T00:00:00+05:30',
+    copy: 'Register, post a screenshot of your builder pass and tag Gentricks. Crop out your UTR and payment details.',
+  },
+  {
+    name: 'Meet the team',
+    platform: 'LinkedIn',
+    dates: '28 Dec – 3 Jan',
+    opensOn: '28 Dec',
+    opens: '2026-12-28T00:00:00+05:30',
+    closes: '2027-01-04T00:00:00+05:30',
+    copy: 'Introduce yourself or your team, and the kind of software you like building.',
+  },
+  {
+    name: 'A problem worth solving',
+    platform: 'LinkedIn',
+    dates: '4–10 Jan',
+    opensOn: '4 Jan',
+    opens: '2027-01-04T00:00:00+05:30',
+    closes: '2027-01-11T00:00:00+05:30',
+    copy: 'Share a real problem you’ve noticed and how software could help fix it.',
+  },
+  {
+    name: '30-second build',
+    platform: 'Instagram',
+    dates: '11–17 Jan',
+    opensOn: '11 Jan',
+    opens: '2027-01-11T00:00:00+05:30',
+    closes: '2027-01-18T00:00:00+05:30',
+    copy: 'Post a short reel of something you’ve built, or the setup you’ll build on.',
+  },
+];
+
+export const areChallengesOver = () => Date.now() >= Date.parse(challenges[challenges.length - 1].closes);
 
 export const prizes = [
   { place: '1st', title: '2-year VIP CodeCrafters membership', copy: 'For every member of the winning team. Unlocks all CodeCrafters challenges.' },

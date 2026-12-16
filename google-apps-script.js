@@ -18,6 +18,7 @@ var COL_SIZE = 7;
 var COL_UTR = 10;
 var COL_STATUS = 11;
 var PAYMENTS_TAB = 'Payments';
+var CHALLENGES_TAB = 'Challenges';
 var PENDING = 'Pending Verification';
 
 function doPost(e) {
@@ -25,10 +26,11 @@ function doPost(e) {
   try {
     // One registration at a time, so two requests can't both claim the same UTR.
     lock.waitLock(20000);
-    return reply(register(JSON.parse(e.postData.contents)));
+    var data = JSON.parse(e.postData.contents);
+    return reply(data.type === 'challenge' ? saveChallenge(data) : register(data));
   } catch (err) {
     console.error(err);
-    return reply({ ok: false, error: 'Could not save your registration. Please try again in a minute.' });
+    return reply({ ok: false, error: 'Could not save this right now. Please try again in a minute.' });
   } finally {
     lock.releaseLock();
   }
@@ -98,6 +100,44 @@ function register(data) {
   return { ok: true };
 }
 
+/** Saves a warm-up challenge entry to its own tab, ready for the team to review. */
+function saveChallenge(data) {
+  var challenge = clean(data.challenge);
+  var team = clean(data.teamName);
+  var link = clean(data.link).replace(/[?#].*$/, '').replace(/\/+$/, '');
+
+  if (!challenge || !team) return { ok: false, error: 'Enter your team name.' };
+  if (!/^https:\/\/([a-z]+\.)?(instagram\.com|linkedin\.com|lnkd\.in)\/\S+$/i.test(link)) {
+    return { ok: false, error: 'Paste the full link to your Instagram or LinkedIn post.' };
+  }
+
+  var book = SpreadsheetApp.getActiveSpreadsheet();
+  var teams = registrationSheet().getDataRange().getValues().slice(1);
+  var sheet = book.getSheetByName(CHALLENGES_TAB) || book.insertSheet(CHALLENGES_TAB, book.getSheets().length);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(['Timestamp', 'Challenge', 'Team', 'Post Link', 'Registered Team?', 'Status']);
+  }
+
+  var rows = sheet.getDataRange().getValues();
+  for (var i = 1; i < rows.length; i++) {
+    if (String(rows[i][3]).trim() !== link) continue;
+    if (same(rows[i][2], team)) return { ok: true };
+    return { ok: false, error: 'Another team has already entered this post.' };
+  }
+
+  var registered = teams.some(function (row) { return same(row[COL_TEAM], team); });
+  sheet.appendRow([
+    new Date().toISOString(),
+    asText(challenge),
+    asText(team),
+    asText(link),
+    registered ? 'Yes' : 'No match',
+    'To review'
+  ]);
+  SpreadsheetApp.flush();
+  return { ok: true };
+}
+
 function clean(value) {
   return String(value == null ? '' : value).trim().slice(0, 200);
 }
@@ -120,7 +160,7 @@ function reply(result) {
 /** The tab holding registrations, whichever order the tabs are in. */
 function registrationSheet() {
   var sheets = SpreadsheetApp.getActiveSpreadsheet().getSheets().filter(function (sheet) {
-    return sheet.getName() !== PAYMENTS_TAB;
+    return sheet.getName() !== PAYMENTS_TAB && sheet.getName() !== CHALLENGES_TAB;
   });
   var existing = sheets.filter(function (sheet) {
     return sheet.getLastRow() > 0 && sheet.getRange(1, COL_TEAM + 1).getValue() === 'Team Name';

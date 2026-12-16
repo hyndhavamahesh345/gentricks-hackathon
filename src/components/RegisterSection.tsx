@@ -1,14 +1,14 @@
 import { ArrowLeft, ArrowRight, Check, Copy, ExternalLink, MessageCircle } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { EVENT, WHATSAPP_URL, isRegistrationOpen } from '../data';
+import { EVENT, WHATSAPP_URL, areChallengesOver, isRegistrationOpen } from '../data';
 import { loadDraft, saveDraft, type TeamSize } from '../lib/draft';
+import { SHEET_READY, postToSheet } from '../lib/sheet';
 import { Pass } from './Pass';
 
 const FEE_PER_PERSON = EVENT.fee;
 const UPI_ID = (import.meta.env.VITE_UPI_ID || '6305081722@ybl').trim();
 const UPI_NAME = (import.meta.env.VITE_UPI_NAME || 'GENTRICKS').trim();
-const WEBHOOK_URL = (import.meta.env.VITE_GOOGLE_SHEET_WEBHOOK_URL || '').trim();
-const CAN_REGISTER = Boolean(WEBHOOK_URL) && !WEBHOOK_URL.includes('YOUR_SCRIPT_ID');
+const CAN_REGISTER = SHEET_READY;
 
 // Browser-checked patterns, so mistakes are caught before anyone pays.
 const NOT_BLANK = '.*\\S.*';
@@ -124,13 +124,7 @@ export function RegisterSection() {
     };
 
     try {
-      // text/plain avoids a CORS preflight, which Apps Script can't answer. The reply itself is readable.
-      const res = await fetch(WEBHOOK_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload),
-      });
-      const result = (await res.json()) as { ok?: boolean; error?: string };
+      const result = await postToSheet(payload);
       if (result.ok !== true) {
         setStatus('error');
         setErrorMsg(result.error || 'Could not save your registration. Please try again.');
@@ -204,6 +198,11 @@ export function RegisterSection() {
                 {sizeLabel(teamSize)} · ₹{amount} · UTR <code>{utr}</code>. We’ll check the payment and confirm your place on
                 email or WhatsApp. Take a screenshot for your records.
               </p>
+              {!areChallengesOver() && (
+                <p>
+                  Want to get featured before the hackathon? <a href="#challenges">Try the warm-up challenges</a>.
+                </p>
+              )}
             </div>
           ) : step === 1 ? (
             <form className="register-form" onSubmit={handleNextStep}>

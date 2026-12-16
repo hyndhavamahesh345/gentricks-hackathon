@@ -1,9 +1,12 @@
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { ChallengeSection } from './components/ChallengeSection';
 import { Pass } from './components/Pass';
 import { RegisterSection } from './components/RegisterSection';
 import {
   EVENT,
+  INSTAGRAM_URL,
+  LINKEDIN_URL,
   MAIN_SITE,
   SUPPORT_EMAIL,
   WHATSAPP_URL,
@@ -230,6 +233,13 @@ function App() {
           </div>
         </section>
 
+        {/* Warm-up challenges */}
+        <section id="challenges" className="section" aria-labelledby="challenges-title">
+          <div className="wrap">
+            <ChallengeSection />
+          </div>
+        </section>
+
         {/* Prizes */}
         <section id="prizes" className="section" aria-labelledby="prizes-title">
           <div className="wrap">
@@ -322,10 +332,10 @@ function App() {
             <a href={WHATSAPP_URL} target="_blank" rel="noreferrer">
               WhatsApp
             </a>
-            <a href="https://www.instagram.com/gentricks__/" target="_blank" rel="noreferrer">
+            <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer">
               Instagram
             </a>
-            <a href="https://www.linkedin.com/company/gentricks/" target="_blank" rel="noreferrer">
+            <a href={LINKEDIN_URL} target="_blank" rel="noreferrer">
               LinkedIn
             </a>
             <a href="https://x.com/GenTricks__" target="_blank" rel="noreferrer">
