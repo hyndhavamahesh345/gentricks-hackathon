@@ -1,13 +1,16 @@
 import { ArrowLeft, ArrowRight, Check, Copy, ExternalLink, MessageCircle } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { EVENT, WHATSAPP_URL, areChallengesOver } from '../data';
 import { loadDraft, saveDraft, type TeamSize } from '../lib/draft';
 import { useRegistrationOpen } from '../lib/motion';
 import { SHEET_READY, postToSheet } from '../lib/sheet';
+import { qrPath, upiLink } from '../lib/upi';
 import { Pass } from './Pass';
 
 const FEE_PER_PERSON = EVENT.fee;
 const UPI_ID = (import.meta.env.VITE_UPI_ID || '6305081722@ybl').trim();
+// The account behind Gentricks' own PhonePe QR code.
+const UPI_QR_ID = '6305081722@axl';
 const UPI_NAME = (import.meta.env.VITE_UPI_NAME || 'GENTRICKS').trim();
 const CAN_REGISTER = SHEET_READY;
 
@@ -72,10 +75,10 @@ export function RegisterSection() {
   const canContinue = CAN_REGISTER && open;
   const amount = teamSize * FEE_PER_PERSON;
   const hasUpi = Boolean(UPI_ID && UPI_ID !== 'your-upi-id@bank');
-  const noteText = teamName.trim() ? `Gentricks Hackathon - ${teamName.trim()}` : 'Gentricks Online Hackathon';
-  const upiUri = hasUpi
-    ? `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_NAME)}&am=${amount}&cu=INR&tn=${encodeURIComponent(noteText)}`
-    : '';
+  const noteText = teamName.trim() ? `Gentricks Hackathon ${teamName.trim()}` : 'Gentricks Online Hackathon';
+  const upiUri = upiLink({ id: UPI_ID, name: UPI_NAME, amount, note: noteText });
+  const qrUri = upiLink({ id: UPI_QR_ID, name: UPI_NAME, amount, note: noteText });
+  const qr = useMemo(() => qrPath(qrUri), [qrUri]);
 
   const handleCopyUpi = async () => {
     if (!hasUpi) return;
@@ -364,10 +367,17 @@ export function RegisterSection() {
                     <strong>₹{amount}</strong>
                   </div>
                   <p className="upi-breakdown">
-                    {teamSize} × ₹{FEE_PER_PERSON}. Enter ₹{amount} if your app doesn’t fill it in.
+                    {teamSize} × ₹{FEE_PER_PERSON}. Your UPI app should show ₹{amount}. If it doesn’t, enter it yourself.
                   </p>
                   <div className="upi-qr">
-                    <img src="/upi-scanner.jpg" alt="UPI QR code to pay Gentricks" width={210} height={210} />
+                    <svg
+                      viewBox={`0 0 ${qr.size} ${qr.size}`}
+                      role="img"
+                      aria-label={`UPI QR code to pay Gentricks ₹${amount}`}
+                      shapeRendering="crispEdges"
+                    >
+                      <path d={qr.path} />
+                    </svg>
                   </div>
                   {hasUpi && (
                     <>
@@ -379,7 +389,7 @@ export function RegisterSection() {
                         </button>
                       </div>
                       <a href={upiUri} className="btn btn-ghost upi-app">
-                        Open a UPI app <ExternalLink size={15} aria-hidden="true" />
+                        Pay ₹{amount} in a UPI app <ExternalLink size={15} aria-hidden="true" />
                       </a>
                     </>
                   )}
